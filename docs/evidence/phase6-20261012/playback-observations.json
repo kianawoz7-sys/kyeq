@@ -1,0 +1,276 @@
+{
+  "date": "2026-10-12",
+  "apkSha256": "63403D57C231EE1A17C950ECDAE1AC8A872EF082F13DBC93808F78C14097D482",
+  "audioserverBeforeNative44": 1286,
+  "audioserverDuringNative44": 1286,
+  "audioserverAfterNative44": 14438,
+  "native48and96": "Not run after native44 vendor crash",
+  "results": [
+    {
+      "evidenceFile": "usb-44100-ANDROID.json",
+      "sourceRate": 44100,
+      "sourceBits": 16,
+      "requestedMode": "ANDROID",
+      "effectiveMode": "ANDROID",
+      "decodedPcm": {
+        "sampleRate": 44100,
+        "encoding": 2,
+        "channelMask": 12,
+        "channelIndexMask": 0,
+        "channelCount": 2
+      },
+      "playbackFormat": {
+        "sampleRate": 44100,
+        "encoding": 2,
+        "channelMask": 12,
+        "channelIndexMask": 0,
+        "channelCount": 2
+      },
+      "requestedMixer": null,
+      "setResult": null,
+      "preferredReadback": null,
+      "routeRequestResult": null,
+      "actualRoutedDevice": {
+        "id": 2207,
+        "type": 22,
+        "name": "USB-Audio - iBasso DC07 Pro",
+        "address": "card=0;device=0",
+        "isUsb": true,
+        "sampleRates": [
+          48000,
+          96000,
+          176400,
+          192000,
+          44100,
+          88200
+        ],
+        "encodings": [
+          2,
+          3,
+          4,
+          21,
+          22
+        ],
+        "channelCounts": [
+          2
+        ],
+        "channelMasks": [
+          12
+        ],
+        "supportedMixers": []
+      },
+      "audioTrackPlayState": 3,
+      "playedFrames": 30105,
+      "error": null,
+      "dacDisplayManual": null,
+      "bitPerfectVerified": false,
+      "playbackAssertionsPassed": true,
+      "fullLifecyclePassed": true
+    },
+    {
+      "evidenceFile": "usb-48000-ANDROID.json",
+      "sourceRate": 48000,
+      "sourceBits": 24,
+      "requestedMode": "ANDROID",
+      "effectiveMode": "ANDROID",
+      "decodedPcm": {
+        "sampleRate": 48000,
+        "encoding": 2,
+        "channelMask": 12,
+        "channelIndexMask": 0,
+        "channelCount": 2
+      },
+      "playbackFormat": {
+        "sampleRate": 48000,
+        "encoding": 2,
+        "channelMask": 12,
+        "channelIndexMask": 0,
+        "channelCount": 2
+      },
+      "requestedMixer": null,
+      "setResult": null,
+      "preferredReadback": null,
+      "routeRequestResult": null,
+      "actualRoutedDevice": {
+        "id": 31,
+        "type": 22,
+        "name": "USB-Audio - iBasso DC07 Pro",
+        "address": "card=0;device=0",
+        "isUsb": true,
+        "sampleRates": [
+          48000,
+          96000,
+          176400,
+          192000,
+          44100,
+          88200
+        ],
+        "encodings": [
+          2,
+          3,
+          4,
+          21,
+          22
+        ],
+        "channelCounts": [
+          2
+        ],
+        "channelMasks": [
+          12
+        ],
+        "supportedMixers": []
+      },
+      "audioTrackPlayState": 3,
+      "playedFrames": 38912,
+      "error": null,
+      "dacDisplayManual": null,
+      "bitPerfectVerified": false,
+      "playbackAssertionsPassed": true,
+      "fullLifecyclePassed": true
+    },
+    {
+      "evidenceFile": "usb-96000-ANDROID.json",
+      "sourceRate": 96000,
+      "sourceBits": 24,
+      "requestedMode": "ANDROID",
+      "effectiveMode": "ANDROID",
+      "decodedPcm": {
+        "sampleRate": 96000,
+        "encoding": 2,
+        "channelMask": 12,
+        "channelIndexMask": 0,
+        "channelCount": 2
+      },
+      "playbackFormat": {
+        "sampleRate": 96000,
+        "encoding": 2,
+        "channelMask": 12,
+        "channelIndexMask": 0,
+        "channelCount": 2
+      },
+      "requestedMixer": null,
+      "setResult": null,
+      "preferredReadback": null,
+      "routeRequestResult": null,
+      "actualRoutedDevice": {
+        "id": 31,
+        "type": 22,
+        "name": "USB-Audio - iBasso DC07 Pro",
+        "address": "card=0;device=0",
+        "isUsb": true,
+        "sampleRates": [
+          48000,
+          96000,
+          176400,
+          192000,
+          44100,
+          88200
+        ],
+        "encodings": [
+          2,
+          3,
+          4,
+          21,
+          22
+        ],
+        "channelCounts": [
+          2
+        ],
+        "channelMasks": [
+          12
+        ],
+        "supportedMixers": []
+      },
+      "audioTrackPlayState": 3,
+      "playedFrames": 73728,
+      "error": null,
+      "dacDisplayManual": null,
+      "bitPerfectVerified": false,
+      "playbackAssertionsPassed": true,
+      "fullLifecyclePassed": true
+    },
+    {
+      "evidenceFile": "usb-44100-NATIVE_RATE.json",
+      "sourceRate": 44100,
+      "sourceBits": 16,
+      "requestedMode": "NATIVE_RATE",
+      "effectiveMode": "NATIVE_RATE",
+      "decodedPcm": {
+        "sampleRate": 44100,
+        "encoding": 4,
+        "channelMask": 12,
+        "channelIndexMask": 0,
+        "channelCount": 2
+      },
+      "playbackFormat": {
+        "sampleRate": 44100,
+        "encoding": 4,
+        "channelMask": 12,
+        "channelIndexMask": 0,
+        "channelCount": 2
+      },
+      "requestedMixer": {
+        "format": {
+          "sampleRate": 44100,
+          "encoding": 4,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2
+        },
+        "behavior": 0,
+        "bitPerfectAdvertised": false
+      },
+      "setResult": true,
+      "preferredReadback": {
+        "format": {
+          "sampleRate": 44100,
+          "encoding": 4,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2
+        },
+        "behavior": 0,
+        "bitPerfectAdvertised": false
+      },
+      "routeRequestResult": true,
+      "actualRoutedDevice": {
+        "id": 2207,
+        "type": 22,
+        "name": "USB-Audio - iBasso DC07 Pro",
+        "address": "card=0;device=0",
+        "isUsb": true,
+        "sampleRates": [
+          48000,
+          96000,
+          176400,
+          192000,
+          44100,
+          88200
+        ],
+        "encodings": [
+          2,
+          3,
+          4,
+          21,
+          22
+        ],
+        "channelCounts": [
+          2
+        ],
+        "channelMasks": [
+          12
+        ],
+        "supportedMixers": []
+      },
+      "audioTrackPlayState": 3,
+      "playedFrames": 57105,
+      "error": null,
+      "dacDisplayManual": "48 kHz",
+      "bitPerfectVerified": false,
+      "playbackAssertionsPassed": true,
+      "fullLifecyclePassed": false,
+      "dacDisplayObservationSource": "User response to the Native Rate 44.1 kHz prompt; reply received after the automated test",
+      "nativeRatePhysicalPassed": false
+    }
+  ]
+}

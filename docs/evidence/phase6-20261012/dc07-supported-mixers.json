@@ -1,0 +1,642 @@
+{
+  "api": 34,
+  "model": "Infinix X6739",
+  "manufacturer": "INFINIX",
+  "outputs": [
+    {
+      "id": 2,
+      "type": 1,
+      "productName": "Infinix X6739",
+      "address": "",
+      "sampleRates": [
+        48000,
+        44100
+      ],
+      "encodings": [
+        2,
+        4,
+        22
+      ],
+      "channelCounts": [
+        1
+      ],
+      "channelMasks": [
+        4
+      ],
+      "supportedMixers": []
+    },
+    {
+      "id": 3,
+      "type": 2,
+      "productName": "Infinix X6739",
+      "address": "",
+      "sampleRates": [
+        48000,
+        44100
+      ],
+      "encodings": [
+        2,
+        4,
+        22
+      ],
+      "channelCounts": [
+        2
+      ],
+      "channelMasks": [
+        12
+      ],
+      "supportedMixers": []
+    },
+    {
+      "id": 13,
+      "type": 18,
+      "productName": "Infinix X6739",
+      "address": "",
+      "sampleRates": [
+        48000,
+        44100
+      ],
+      "encodings": [
+        2,
+        4,
+        22
+      ],
+      "channelCounts": [
+        1
+      ],
+      "channelMasks": [
+        4
+      ],
+      "supportedMixers": []
+    },
+    {
+      "id": 2207,
+      "type": 22,
+      "productName": "USB-Audio - iBasso DC07 Pro",
+      "address": "card=0;device=0",
+      "sampleRates": [
+        48000,
+        96000,
+        176400,
+        192000,
+        44100,
+        88200
+      ],
+      "encodings": [
+        2,
+        3,
+        4,
+        21,
+        22
+      ],
+      "channelCounts": [
+        2
+      ],
+      "channelMasks": [
+        12
+      ],
+      "supportedMixers": [
+        {
+          "sampleRate": 44100,
+          "encoding": 3,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 44100,
+          "encoding": 3,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 48000,
+          "encoding": 3,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 48000,
+          "encoding": 3,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 88200,
+          "encoding": 3,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 88200,
+          "encoding": 3,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 96000,
+          "encoding": 3,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 96000,
+          "encoding": 3,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 176400,
+          "encoding": 3,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 176400,
+          "encoding": 3,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 192000,
+          "encoding": 3,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 192000,
+          "encoding": 3,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 44100,
+          "encoding": 2,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 44100,
+          "encoding": 2,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 48000,
+          "encoding": 2,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 48000,
+          "encoding": 2,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 88200,
+          "encoding": 2,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 88200,
+          "encoding": 2,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 96000,
+          "encoding": 2,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 96000,
+          "encoding": 2,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 176400,
+          "encoding": 2,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 176400,
+          "encoding": 2,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 192000,
+          "encoding": 2,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 192000,
+          "encoding": 2,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 44100,
+          "encoding": 4,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 44100,
+          "encoding": 4,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 48000,
+          "encoding": 4,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 48000,
+          "encoding": 4,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 88200,
+          "encoding": 4,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 88200,
+          "encoding": 4,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 96000,
+          "encoding": 4,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 96000,
+          "encoding": 4,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 176400,
+          "encoding": 4,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 176400,
+          "encoding": 4,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 192000,
+          "encoding": 4,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 192000,
+          "encoding": 4,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 44100,
+          "encoding": 21,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 44100,
+          "encoding": 21,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 48000,
+          "encoding": 21,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 48000,
+          "encoding": 21,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 88200,
+          "encoding": 21,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 88200,
+          "encoding": 21,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 96000,
+          "encoding": 21,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 96000,
+          "encoding": 21,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 176400,
+          "encoding": 21,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 176400,
+          "encoding": 21,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 192000,
+          "encoding": 21,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 192000,
+          "encoding": 21,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 44100,
+          "encoding": 22,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 44100,
+          "encoding": 22,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 48000,
+          "encoding": 22,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 48000,
+          "encoding": 22,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 88200,
+          "encoding": 22,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 88200,
+          "encoding": 22,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 96000,
+          "encoding": 22,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 96000,
+          "encoding": 22,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 176400,
+          "encoding": 22,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 176400,
+          "encoding": 22,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 192000,
+          "encoding": 22,
+          "channelMask": 12,
+          "channelIndexMask": 0,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        },
+        {
+          "sampleRate": 192000,
+          "encoding": 22,
+          "channelMask": 0,
+          "channelIndexMask": 3,
+          "channelCount": 2,
+          "behavior": 0,
+          "bitPerfect": false
+        }
+      ]
+    }
+  ]
+}

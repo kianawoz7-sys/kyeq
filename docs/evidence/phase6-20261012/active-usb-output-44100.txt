@@ -1,0 +1,16 @@
+Output thread 0xb400007f3100a780, name AudioOut_9D, tid 8387, type 0 (MIXER):
+  I/O handle: 157
+  Standby: no
+  RT thread: yes
+  Sample rate: 44100 Hz
+  HAL frame count: 1024
+  HAL format: 0x5 (AUDIO_FORMAT_PCM_FLOAT)
+  HAL buffer size: 8192 bytes
+  Channel count: 2
+  Channel mask: 0x00000003 (front-left, front-right)
+  Processing format: 0x5 (AUDIO_FORMAT_PCM_FLOAT)
+  Processing frame size: 8 bytes
+  Pending config events: none
+  Output devices: 0x4000000 (AUDIO_DEVICE_OUT_USB_HEADSET)
+  Input device: 0 (AUDIO_DEVICE_NONE)
+  Audio source: 0 (AUDIO_SOURCE_DEFAULT)
