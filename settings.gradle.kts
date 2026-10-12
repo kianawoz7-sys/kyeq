@@ -5,3 +5,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "kyEQ"
 include(":app")
+include(":usbprobe")

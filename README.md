@@ -2,7 +2,17 @@
 
 Player-first offline Android music application with the preserved System EQ for third-party apps. Kotlin, Jetpack Compose, Android 10 / API 29+.
 
-## Current milestone: Android 14 USB preferred mixer experiment
+## Current milestone: Phase 7A rootless direct USB capability probe
+
+An isolated **kyEQ USB Probe** APK (`dev.kyeq.usbprobe`) now enumerates UsbManager devices, requests real user USB permission, parses UAC2 descriptors/clocks and checks native usbfs ioctl validation without sending audio. It does not detach/reset drivers or write sample rates/alternate settings. The existing player, library and System EQ are unchanged; normal Android output remains default.
+
+[Phase 7A research, per-file license audit, Media3/SAF compatibility risks, gated experiment and rollback](docs/PHASE7A_DIRECT_USB_FEASIBILITY.md). Audited decent-player commit: `d039f9d6b1ec30901a5cd6edf72c29cde362a549`; no upstream library/decoder/harness was embedded. Upstream Media3 1.9.3 is not a drop-in replacement for kyEQ's 1.6.1.
+
+Probe artifact: `D:/kyEQ-build/output/kyEQ-0.7.0-usb-capability-probe.apk`. Install alongside the player, open **kyEQ USB Probe**, select DC07 Pro, approve USB access, wait for connection close and export JSON. Hardware execution was deferred by the user; rootless valid ISO streaming and bit-perfect delivery are not proven or implemented. Branch: `phase7a-direct-usb-probe`, baseline `main` / `7f5b2f0`, Git storage on D.
+
+Probe validation: **13 parser/clock unit tests + 3 native/lifecycle emulator tests PASS; build PASS; lint 0 errors / 8 warnings**. Existing 133 app tests remain passing; app source is unchanged.
+
+## Previous milestone: Android 14 USB preferred mixer experiment
 
 Version **0.6.0-usb-mixer (code 9)** adds hidden public-API USB diagnostics and an explicit Native Rate / DEFAULT experiment. Normal Android output remains the default. DC07 Pro on INFINIX X6739 returned **60 DEFAULT mixer formats, zero BIT_PERFECT formats**, including 44.1 kHz. No custom USB driver or bit-perfect claim was added.
 
@@ -61,6 +71,7 @@ Package dev.kyeq.poc updates the existing debug prototype. A local path is not a
 
 ## Documentation
 
+- [Phase 7A direct USB research, standalone probe, compatibility and rollback](docs/PHASE7A_DIRECT_USB_FEASIBILITY.md)
 - [Android 14 USB mixer experiment, measured evidence and deferred physical acceptance](docs/PHASE6_USB_PREFERRED_MIXER.md)
 - [12 October device retest, actual USB output and confirmed vendor teardown crash](docs/PHASE6_DEVICE_TEST_20261012.md)
 - [Persistent library, incremental scan performance and lifecycle fix](docs/LIBRARY_CACHE_FIX.md)

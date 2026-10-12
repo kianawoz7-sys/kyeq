@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(kyeq_usb_probe LANGUAGES CXX)
+add_library(kyeq_usb_probe SHARED usb_probe.cpp)
+target_compile_features(kyeq_usb_probe PRIVATE cxx_std_17)
+target_compile_options(kyeq_usb_probe PRIVATE -Wall -Wextra -Werror)
