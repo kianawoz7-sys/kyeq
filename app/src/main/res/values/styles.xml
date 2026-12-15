@@ -1,9 +1,9 @@
 <resources>
-    <style name="Theme.KyEq" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="Theme.KyEq" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:colorAccent">#807A68</item>
-        <item name="android:windowBackground">#F6F5F2</item>
+        <item name="android:colorAccent">#1DB964</item>
+        <item name="android:windowBackground">#0E1311</item>
     </style>
 </resources>

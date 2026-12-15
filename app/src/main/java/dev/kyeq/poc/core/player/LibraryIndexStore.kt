@@ -15,7 +15,7 @@ data class CachedFolderIndex(val files:List<IndexedAudioFile> = emptyList(),val 
 
 /** App-private, durable index, separate from queue/preset storage and the bounded artwork files. */
 class LibraryIndexStore(context:Context,databaseName:String="kyeq_library.db") {
-    private val helper=object:SQLiteOpenHelper(context.applicationContext,databaseName,null,1) {
+    private val helper=object:SQLiteOpenHelper(context.applicationContext,databaseName,null,4) {
         override fun onConfigure(db:SQLiteDatabase) {db.setForeignKeyConstraintsEnabled(true)}
         override fun onCreate(db:SQLiteDatabase) {
             db.execSQL("CREATE TABLE roots (id TEXT PRIMARY KEY, last_scan INTEGER, error TEXT, recursive INTEGER NOT NULL)")
@@ -25,10 +25,29 @@ class LibraryIndexStore(context:Context,databaseName:String="kyeq_library.db") {
                 song_id TEXT, uri TEXT, title TEXT, artist TEXT, album TEXT, album_artist TEXT,
                 duration INTEGER, track_number INTEGER, disc_number INTEGER, folder_path TEXT,
                 audio_mime TEXT, sample_rate INTEGER, bit_depth INTEGER, artwork_uri TEXT, album_key TEXT,
+                genre TEXT, year INTEGER, bitrate_kbps INTEGER,
                 PRIMARY KEY (root_id, document_id))""")
+            createCollectionTables(db)
         }
         override fun onUpgrade(db:SQLiteDatabase,oldVersion:Int,newVersion:Int) {
-            error("Unsupported library index migration: $oldVersion to $newVersion")
+            if(oldVersion<2) {
+                db.execSQL("ALTER TABLE files ADD COLUMN genre TEXT")
+                db.execSQL("ALTER TABLE files ADD COLUMN year INTEGER")
+                createCollectionTables(db)
+            }
+            if(oldVersion<3) {
+                db.execSQL("ALTER TABLE files ADD COLUMN bitrate_kbps INTEGER")
+            }
+            if(oldVersion<4) {
+                db.execSQL("ALTER TABLE playlists ADD COLUMN cover_uri TEXT")
+            }
+        }
+        private fun createCollectionTables(db:SQLiteDatabase) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS play_stats (song_id TEXT PRIMARY KEY, play_count INTEGER NOT NULL DEFAULT 0, play_time_ms INTEGER NOT NULL DEFAULT 0, last_played_ms INTEGER NOT NULL DEFAULT 0)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS play_history (id INTEGER PRIMARY KEY AUTOINCREMENT, song_id TEXT NOT NULL, played_at_ms INTEGER NOT NULL)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS favorites (song_id TEXT PRIMARY KEY, added_at_ms INTEGER NOT NULL)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS playlists (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, created_at_ms INTEGER NOT NULL, cover_uri TEXT)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS playlist_items (playlist_id INTEGER NOT NULL REFERENCES playlists(id) ON DELETE CASCADE, song_id TEXT NOT NULL, position INTEGER NOT NULL, PRIMARY KEY (playlist_id, position))")
         }
     }.apply {setWriteAheadLoggingEnabled(true)}
 
@@ -53,7 +72,7 @@ class LibraryIndexStore(context:Context,databaseName:String="kyeq_library.db") {
                     LocalSong(songId,c.string("uri")!!,signature.name,c.string("title"),c.string("artist"),c.string("album"),
                         c.string("album_artist"),c.long("duration"),c.int("track_number"),c.int("disc_number"),
                         c.string("folder_path"),c.string("audio_mime"),c.int("sample_rate"),c.int("bit_depth"),
-                        c.string("artwork_uri"),c.string("album_key"))
+                        c.string("artwork_uri"),c.string("album_key"),c.string("genre"),c.int("year"),c.int("bitrate_kbps"))
                 }
                 files.getOrPut(id) {mutableListOf()}.add(IndexedAudioFile(signature,song))
             }
@@ -92,6 +111,113 @@ class LibraryIndexStore(context:Context,databaseName:String="kyeq_library.db") {
     suspend fun remove(id:String) = withContext(Dispatchers.IO) {
         helper.writableDatabase.delete("roots","id=?",arrayOf(id));Unit
     }
+
+    suspend fun loadStats():PlaybackStatsState = withContext(Dispatchers.IO) {
+        val db=helper.readableDatabase
+        var totalMs=0L;var totalPlays=0
+        val counts=mutableMapOf<String,Int>()
+        db.query("play_stats",null,null,null,null,null,null).use {c ->
+            while(c.moveToNext()) {
+                val id=c.string("song_id")!!
+                val count=c.int("play_count") ?: 0
+                val time=c.long("play_time_ms") ?: 0L
+                totalPlays+=count;totalMs+=time
+                if(count>0)counts[id]=count
+            }
+        }
+        val recent=mutableListOf<String>()
+        db.query("play_history",arrayOf("song_id"),null,null,null,null,"id DESC","100").use {c ->
+            while(c.moveToNext()) { c.string("song_id")?.let(recent::add) }
+        }
+        val favorites=linkedSetOf<String>()
+        db.query("favorites",arrayOf("song_id"),null,null,null,null,"added_at_ms DESC").use {c ->
+            while(c.moveToNext()) { c.string("song_id")?.let(favorites::add) }
+        }
+        val itemsByPlaylist=mutableMapOf<Long,MutableList<String>>()
+        db.query("playlist_items",arrayOf("playlist_id","song_id"),null,null,null,null,"playlist_id ASC, position ASC").use {c ->
+            while(c.moveToNext()) {
+                val pid=c.long("playlist_id") ?: continue
+                c.string("song_id")?.let { itemsByPlaylist.getOrPut(pid) { mutableListOf() }.add(it) }
+            }
+        }
+        val playlists=mutableListOf<LocalPlaylist>()
+        db.query("playlists",arrayOf("id","name","cover_uri"),null,null,null,null,"created_at_ms DESC").use {c ->
+            while(c.moveToNext()) {
+                val pid=c.long("id") ?: continue
+                val name=c.string("name") ?: continue
+                playlists+=LocalPlaylist(pid,name,itemsByPlaylist[pid].orEmpty(),c.string("cover_uri"))
+            }
+        }
+        PlaybackStatsState(totalMs,totalPlays,counts,recent.distinct(),favorites,playlists)
+    }
+
+    suspend fun recordPlay(songId:String,nowMs:Long=System.currentTimeMillis()) = withContext(Dispatchers.IO) {
+        val db=helper.writableDatabase
+        db.beginTransaction()
+        try {
+            db.execSQL("INSERT OR IGNORE INTO play_stats(song_id,play_count,play_time_ms,last_played_ms) VALUES(?,0,0,?)",
+                arrayOf<Any>(songId,nowMs))
+            db.execSQL("UPDATE play_stats SET play_count=play_count+1, last_played_ms=? WHERE song_id=?",
+                arrayOf<Any>(nowMs,songId))
+            db.insert("play_history",null,ContentValues().apply {put("song_id",songId);put("played_at_ms",nowMs)})
+            db.execSQL("DELETE FROM play_history WHERE id NOT IN (SELECT id FROM play_history ORDER BY id DESC LIMIT 200)")
+            db.setTransactionSuccessful()
+        } finally {db.endTransaction()}
+    }
+
+    suspend fun addPlayTime(songId:String,deltaMs:Long,nowMs:Long=System.currentTimeMillis()) = withContext(Dispatchers.IO) {
+        if(deltaMs<=0)return@withContext
+        val db=helper.writableDatabase
+        db.beginTransaction()
+        try {
+            db.execSQL("INSERT OR IGNORE INTO play_stats(song_id,play_count,play_time_ms,last_played_ms) VALUES(?,0,0,?)",
+                arrayOf<Any>(songId,nowMs))
+            db.execSQL("UPDATE play_stats SET play_time_ms=play_time_ms+?, last_played_ms=? WHERE song_id=?",
+                arrayOf<Any>(deltaMs,nowMs,songId))
+            db.setTransactionSuccessful()
+        } finally {db.endTransaction()}
+    }
+
+    suspend fun toggleFavorite(songId:String,nowMs:Long=System.currentTimeMillis()) = withContext(Dispatchers.IO) {
+        val db=helper.writableDatabase
+        val removed=db.delete("favorites","song_id=?",arrayOf(songId))
+        if(removed==0) db.insertWithOnConflict("favorites",null,
+            ContentValues().apply {put("song_id",songId);put("added_at_ms",nowMs)},SQLiteDatabase.CONFLICT_REPLACE)
+        Unit
+    }
+
+    suspend fun createPlaylist(name:String,nowMs:Long=System.currentTimeMillis()):Long = withContext(Dispatchers.IO) {
+        val clean=name.trim().take(64); require(clean.isNotEmpty()) { "Nama playlist tidak boleh kosong." }
+        helper.writableDatabase.insert("playlists",null,ContentValues().apply {put("name",clean);put("created_at_ms",nowMs)})
+    }
+
+    suspend fun deletePlaylist(id:Long) = withContext(Dispatchers.IO) {
+        helper.writableDatabase.delete("playlists","id=?",arrayOf(id.toString()));Unit
+    }
+
+    suspend fun renamePlaylist(id:Long,name:String) = withContext(Dispatchers.IO) {
+        val clean=name.trim().take(64); require(clean.isNotEmpty()) { "Nama playlist tidak boleh kosong." }
+        helper.writableDatabase.update("playlists",ContentValues().apply {put("name",clean)},"id=?",arrayOf(id.toString()));Unit
+    }
+
+    suspend fun updatePlaylistCover(id:Long,coverUri:String?) = withContext(Dispatchers.IO) {
+        helper.writableDatabase.update("playlists",ContentValues().apply {put("cover_uri",coverUri)},"id=?",arrayOf(id.toString()));Unit
+    }
+
+    suspend fun addToPlaylist(playlistId:Long,songId:String) = withContext(Dispatchers.IO) {
+        val db=helper.writableDatabase
+        val nextPos=db.rawQuery("SELECT COALESCE(MAX(position),-1)+1 FROM playlist_items WHERE playlist_id=?",
+            arrayOf(playlistId.toString())).use { if(it.moveToFirst()) it.getInt(0) else 0 }
+        db.insertWithOnConflict("playlist_items",null,ContentValues().apply {
+            put("playlist_id",playlistId);put("song_id",songId);put("position",nextPos)
+        },SQLiteDatabase.CONFLICT_REPLACE)
+        Unit
+    }
+
+    suspend fun removeFromPlaylist(playlistId:Long,songId:String) = withContext(Dispatchers.IO) {
+        helper.writableDatabase.delete("playlist_items","playlist_id=? AND song_id=?",arrayOf(playlistId.toString(),songId));Unit
+    }
+
     fun close()=helper.close()
 
     private fun root(db:SQLiteDatabase,folder:MusicFolder,error:String?,scannedAt:Long) {
@@ -111,6 +237,7 @@ class LibraryIndexStore(context:Context,databaseName:String="kyeq_library.db") {
             put("album_artist",song.albumArtist);put("duration",song.durationMs);put("track_number",song.trackNumber)
             put("disc_number",song.discNumber);put("folder_path",song.folder);put("audio_mime",song.mimeType)
             put("sample_rate",song.sampleRateHz);put("bit_depth",song.bitDepth);put("artwork_uri",song.artworkUri);put("album_key",song.albumKey)
+            put("genre",song.genre);put("year",song.year);put("bitrate_kbps",song.bitrateKbps)
         }
     }
     private fun Cursor.string(column:String):String?=getColumnIndexOrThrow(column).let {if(isNull(it))null else getString(it)}

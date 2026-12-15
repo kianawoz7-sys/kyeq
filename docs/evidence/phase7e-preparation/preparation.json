@@ -1,0 +1,113 @@
+{
+  "schema": "kyeq-phase7e-preparation-v1",
+  "dateLocal": "2026-10-17",
+  "timezone": "Asia/Jakarta",
+  "branch": "phase7a-direct-usb-probe",
+  "status": "PREPARED_AWAITING_EXPLICIT_EXECUTION_APPROVAL",
+  "previous7CAnd7D": {
+    "rawOwnershipJournalUnchanged": true,
+    "strictNoReplugRecovery": "FAIL_REPLUG_REQUIRED",
+    "manualReplyExact": "Berfungsi setelah cabut-pasang DAC",
+    "individualPreReplugSymptoms": null,
+    "experimentalReplugWorkaroundAcceptedByUser": true,
+    "workaroundMakesLifecyclePass": false
+  },
+  "restorationAnalysis": {
+    "sourceRunId": "device-20261017-01",
+    "sourceDirectory": "D:/kyEQ-build/phase7c/device-20261017-01",
+    "observed": {
+      "bothAudioInterfacesReboundToKernel": true,
+      "usbHostConnectionCountBeforeAndAfter": 1,
+      "usbHostConnectionTimestampBeforeAndAfter": 1792218510848,
+      "usbHostAddressBeforeAndAfter": "/dev/bus/usb/002/002",
+      "cachedAlsaAddressBeforeAndAfter": "card=1;device=0",
+      "audioPolicyUsbOutputPortBeforeAndAfter": 4469,
+      "androidPlaybackClientCreatedDuringOwnership": true,
+      "clientCreationTimeLocal": "14:14:25.736",
+      "normalAndroidTrackId": 4296,
+      "audioserverBeforeAndAfter": 984,
+      "vendorAudioHalBeforeAndAfter": 948,
+      "hid2BindingDuring7C": "UNBOUND",
+      "concurrentIbassoControlsTestedIn7C": false,
+      "normalUsbSoftwareFramesAdvanced": true,
+      "softwareCountersProveAudibleRecovery": false
+    },
+    "leadingHypothesis": "Kernel binding restoration did not complete Android endpoint/client/route recovery after ALSA resources were disconnected; cached platform/vendor state or obsolete handles may remain.",
+    "hypothesisConfirmed": false,
+    "alternatives": [
+      "Incomplete ALSA reprobe or card/PCM identity",
+      "Stale vendor audio handle or playback client started during ownership",
+      "Companion app control handle or DAC vendor state requiring reconnect"
+    ],
+    "noClaimOfExactVendorSourceOrChangedCardNumber": true
+  },
+  "preparedExperiment": {
+    "package": "dev.kyeq.usbprobe",
+    "versionName": "0.7.2-clock-probe",
+    "versionCode": 3,
+    "test": "PhysicalUsbClockTest#oneApprovedClockOnlyTrial",
+    "vendorIdHex": "2fc6",
+    "productIdHex": "f0b7",
+    "ownedAudioInterfaces": [0, 1],
+    "hidInterface": 2,
+    "hidMutationsAllowed": 0,
+    "clockSource": 5,
+    "requiredOriginalHz": 48000,
+    "targetHz": 44100,
+    "restoreHz": 48000,
+    "maximumTargetWrites": 1,
+    "maximumRestoreWrites": 1,
+    "streamingAlternateThroughout": 0,
+    "pcmStreamingImplemented": false,
+    "rateWriteTimeoutMs": 400,
+    "readbackSettlingWaitMs": 100,
+    "stageWaitLimitMs": 90000,
+    "heartbeatAgeLimitMs": 8000,
+    "oneShotMarker": "clock-7e-takeover-attempted",
+    "old7CMarkerPreserved": true,
+    "automaticRetryOrDeviceReset": false
+  },
+  "newPhysicalResults": {
+    "research": "NOT_RUN",
+    "streaming": "NOT_RUN",
+    "lifecycle": "NOT_VERIFIED",
+    "ibassoCoexistence": "NOT_VERIFIED",
+    "bitPerfect": "NOT_VERIFIED",
+    "phoneCommands": 0,
+    "phoneInstalls": 0,
+    "usbDeviceOpens": 0,
+    "takeovers": 0,
+    "clockReads": 0,
+    "clockWrites": 0,
+    "pcmBytes": 0
+  },
+  "localValidation": {
+    "jvmTestsPassed": 25,
+    "emulatorInvalidFdAndLifecycleTestsPassed": 5,
+    "physicalInstrumentationTestsSkippedWithoutApproval": 2,
+    "emulatorSerial": "emulator-5582",
+    "emulatorStoppedAfterTest": true,
+    "offlinePowerShellCasesPassed": 8,
+    "saved7CActiveOutputDumpsRejected": 3,
+    "powerShellSyntax": "PASS",
+    "probeAndTestApkBuild": "PASS",
+    "lintErrors": 0,
+    "lintExistingWarnings": 8,
+    "protectedFileHashesUnchanged": 103,
+    "protectedFileHashMismatches": 0,
+    "appSourceDiffFromHead": [],
+    "productionAndroidOutputDefaultChanged": false,
+    "historicalReportsAndEvidenceUnchanged": true,
+    "logDirectory": "D:/kyEQ-build/phase7e"
+  },
+  "artifacts": [
+    {
+      "path": "D:/kyEQ-build/output/kyEQ-0.7.2-usb-clock-probe.apk",
+      "sha256": "8D1AA7CBB6C3D31AA09D987F381AEF87A9C3118348DCEF030CD14BA00C437049"
+    },
+    {
+      "path": "D:/kyEQ-build/output/kyEQ-0.7.2-usb-clock-probe-androidTest.apk",
+      "sha256": "4425E1F90AD702B67C00A81089A97537E7D1BDD7038523F58E158DF5421CFAD0"
+    }
+  ]
+}

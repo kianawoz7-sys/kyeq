@@ -50,4 +50,49 @@ class LibraryIndexStoreTest {
         assertFalse(cached.containsKey(folder.id));assertEquals(2,cached.getValue(child.id).songs.size)
         assertFalse(cached.getValue(child.id).recursive)
     }
+
+    @Test fun upgradesV1SchemaWithoutDataLossAndPersistsStatsFavoritesAndPlaylists()=runBlocking {
+        val v1Name="library-v1-upgrade.db"
+        context.deleteDatabase(v1Name)
+        val v1Helper=object:android.database.sqlite.SQLiteOpenHelper(context,v1Name,null,1) {
+            override fun onCreate(db:android.database.sqlite.SQLiteDatabase) {
+                db.execSQL("CREATE TABLE roots (id TEXT PRIMARY KEY, last_scan INTEGER, error TEXT, recursive INTEGER NOT NULL)")
+                db.execSQL("""CREATE TABLE files (
+                    root_id TEXT NOT NULL REFERENCES roots(id) ON DELETE CASCADE, document_id TEXT NOT NULL,
+                    file_name TEXT NOT NULL, source_mime TEXT, file_size INTEGER, modified INTEGER,
+                    song_id TEXT, uri TEXT, title TEXT, artist TEXT, album TEXT, album_artist TEXT,
+                    duration INTEGER, track_number INTEGER, disc_number INTEGER, folder_path TEXT,
+                    audio_mime TEXT, sample_rate INTEGER, bit_depth INTEGER, artwork_uri TEXT, album_key TEXT,
+                    PRIMARY KEY (root_id, document_id))""")
+            }
+            override fun onUpgrade(db:android.database.sqlite.SQLiteDatabase,o:Int,n:Int) {}
+        }
+        v1Helper.writableDatabase.use { db ->
+            db.execSQL("INSERT INTO roots VALUES ('root', 999, NULL, 1)")
+            db.execSQL("INSERT INTO files VALUES ('root','doc1','a.flac','audio/flac',1024,500,'s1','content://disk/s1','Song A','Art','Alb',NULL,1000,1,1,'Music','audio/flac',44100,16,NULL,NULL)")
+        }
+        v1Helper.close()
+
+        val upgraded=LibraryIndexStore(context,v1Name)
+        try {
+            val loaded=upgraded.load(setOf("root"))
+            assertEquals("Song A",loaded.getValue("root").songs.single().title)
+            upgraded.recordPlay("s1",100L)
+            upgraded.addPlayTime("s1",5000L,200L)
+            upgraded.toggleFavorite("s1",300L)
+            val pid=upgraded.createPlaylist("Mix",400L)
+            upgraded.addToPlaylist(pid,"s1")
+            val stats=upgraded.loadStats()
+            assertEquals(1,stats.totalPlays)
+            assertEquals(5000L,stats.totalPlayTimeMs)
+            assertTrue("s1" in stats.favoriteIds)
+            assertEquals(listOf("s1"),stats.playlists.single().songIds)
+            upgraded.removeFromPlaylist(pid,"s1")
+            upgraded.deletePlaylist(pid)
+            assertTrue(upgraded.loadStats().playlists.isEmpty())
+        } finally {
+            upgraded.close()
+            context.deleteDatabase(v1Name)
+        }
+    }
 }

@@ -1,0 +1,42 @@
+{
+  "schema": "kyEQ-phase7d-gates-v1",
+  "dateLocal": "2026-10-17",
+  "timezone": "Asia/Jakarta",
+  "priorOwnershipRunId": "device-20261017-01",
+  "gate0": {
+    "result": "FAIL",
+    "required": "Audible normal Android USB playback and iBasso UAC volume/filter functionality recovered without physical DAC reconnect after Phase 7C",
+    "source": "User reply in this chat to the explicit Gate 0 question",
+    "userReplyExact": "Berfungsi setelah cabut-pasang DAC",
+    "physicalReplugRequired": true,
+    "postReplugCombinedFunctionReportedWorking": true,
+    "withoutReplugCombinedRecoveryPassed": false,
+    "individualPreReplugAudioAndUacFailureDetails": null,
+    "note": "The reply establishes failure of the combined no-replug recovery requirement. It does not identify which individual function failed before reconnecting, or the exact defective kernel/HAL/app state."
+  },
+  "gate1": {
+    "result": "NOT_RUN",
+    "blockedBy": "Gate 0 recovery failure",
+    "concurrentIbassoUacDuringOwnershipVerified": false
+  },
+  "gate2": {
+    "result": "NOT_PREPARED_NOT_RUN",
+    "blockedBy": "Gate 0 failed; Gate 1 not passed",
+    "separateExecutionApproval": "NOT_REQUESTED",
+    "originalClockSavedThisPhase": false,
+    "setCur44100Attempted": false
+  },
+  "phase7dOperations": {
+    "deviceAccess": false,
+    "ownershipAttempts": 0,
+    "clockReadTransactions": 0,
+    "clockWriteTransactions": 0,
+    "hidActions": 0,
+    "deviceResets": 0,
+    "pcmBytes": 0,
+    "productionPlayerChanges": false,
+    "probeImplementationChanges": false
+  },
+  "nextBlocker": "Restore and validate functional Android USB audio plus iBasso UAC after audio-interface release/rebind without physical reconnect. Driver names, stable processes and advancing AudioFlinger frames are insufficient acceptance evidence. Exact failing subsystem remains unidentified.",
+  "decision": "STOP_PHASE7D_ON_GATE0_FAILURE"
+}

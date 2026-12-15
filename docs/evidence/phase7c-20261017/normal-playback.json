@@ -1,0 +1,38 @@
+{
+  "mode": "Existing normal Android output",
+  "snapshots": [
+    {
+      "snapshot": "a",
+      "ioHandle": 21,
+      "clientPid": 13935,
+      "trackId": 4296,
+      "sampleRate": 48000,
+      "halEncoding": "PCM_32_BIT",
+      "output": "AUDIO_DEVICE_OUT_USB_HEADSET",
+      "standby": false,
+      "framesWritten": 761403392,
+      "mediaSessionPositionMs": 120680
+    },
+    {
+      "snapshot": "b",
+      "ioHandle": 21,
+      "clientPid": 13935,
+      "trackId": 4296,
+      "sampleRate": 48000,
+      "halEncoding": "PCM_32_BIT",
+      "output": "AUDIO_DEVICE_OUT_USB_HEADSET",
+      "standby": false,
+      "framesWritten": 761556992,
+      "mediaSessionPositionMs": 123694
+    }
+  ],
+  "framesAdvanced": 153600,
+  "positionAdvancedMs": 3014,
+  "softwareUsbPlaybackVerified": true,
+  "audibleUsbPlaybackVerified": null,
+  "ibassoPostRestoreVerified": null,
+  "restoredOriginalPausedState": true,
+  "noVolumeOrMixerPreferenceChanges": true,
+  "note": "Normal MediaSession play/pause only; USB output frames and position advanced. Phase 7D Gate 0 user reply subsequently established physical unplug/replug was required for combined audio/UAC recovery, so these software counters do not constitute a functional recovery pass. Individual pre-replug audio/UAC failures were not specified.",
+  "functionalRecoveryVerdict": "FAIL_REPLUG_REQUIRED"
+}

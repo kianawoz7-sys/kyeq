@@ -19,7 +19,12 @@ $env:GRADLE_USER_HOME = Join-Path $buildRoot "gradle-user-home"
 $env:TEMP = Join-Path $buildRoot "tmp"
 $env:TMP = $env:TEMP
 $env:JAVA_OPTS = "-Djava.io.tmpdir=D:/kyEQ-build/tmp"
-[IO.File]::WriteAllText((Join-Path $projectRoot "local.properties"), "sdk.dir=" + $Sdk.Replace("\", "/") + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+$localPropsPath = Join-Path $projectRoot "local.properties"
+$existingLines = if (Test-Path -LiteralPath $localPropsPath) {
+    Get-Content -LiteralPath $localPropsPath | Where-Object { $_ -notmatch '^\s*sdk\.dir\s*=' }
+} else { @() }
+$newLines = @("sdk.dir=" + $Sdk.Replace("\", "/")) + $existingLines
+[IO.File]::WriteAllText($localPropsPath, ($newLines -join [Environment]::NewLine) + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
 Push-Location -LiteralPath $projectRoot
 try {
     & .\gradlew.bat @Tasks --project-cache-dir "D:\kyEQ-build\project-cache" "-Pkyeq.buildRoot=D:/kyEQ-build/output" --console=plain

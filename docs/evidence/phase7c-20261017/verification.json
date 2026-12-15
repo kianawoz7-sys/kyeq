@@ -1,0 +1,42 @@
+{
+  "runId": "device-20261017-01",
+  "phoneStartTime": "2026-10-17T14:13:48.454+07:00",
+  "uid": 10335,
+  "controlClaimAttempts": 1,
+  "streamClaimAttempts": 1,
+  "reconnectAttempts": 1,
+  "claimedInterfaces": [
+    0,
+    1
+  ],
+  "releasedInterfaces": [
+    1,
+    0
+  ],
+  "driverRestored": true,
+  "connectionClosed": true,
+  "workerExited": true,
+  "audioserverBefore": 984,
+  "audioserverAfter": 984,
+  "halBefore": 948,
+  "halAfter": 948,
+  "monitorStable": true,
+  "newCrashBufferLines": 0,
+  "supports44100": true,
+  "clockReadOnly": true,
+  "rateWrites": 0,
+  "alternateWrites": 0,
+  "hidMutations": 0,
+  "audioPayloadBytes": 0,
+  "normalPlaybackVerified": null,
+  "ibassoAfterRestoreVerified": null,
+  "ibassoConcurrentDuringOwnershipVerified": null,
+  "physicalReplugRequired": true,
+  "note": "One controlled trial proved ownership, clock reads and kernel binding restoration. User subsequently reported combined Android USB audio/UAC functionality after physical unplug/replug. Overall no-replug functional recovery FAIL; individual pre-replug symptoms unspecified. Software frame progression remains measured.",
+  "softwareUsbPlaybackVerified": true,
+  "functionalLifecycleVerdict": "FAIL_REPLUG_REQUIRED",
+  "manualRecoveryReply": "Berfungsi setelah cabut-pasang DAC",
+  "manualRecoverySource": "Phase 7D Gate 0 user reply, 2026-10-17 Asia/Jakarta",
+  "postReplugCombinedFunctionReportedWorking": true,
+  "noReplugCombinedRecoveryPassed": false
+}

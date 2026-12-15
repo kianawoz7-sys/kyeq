@@ -1,8 +1,12 @@
 # Phase 7A — rootless direct USB feasibility
 
-13 October 2026. **Research and isolated capability-probe APK are ready. Infinix/DC07 hardware feasibility is not yet established.** The user chose to run the probe later; no phone installation, permission grant, interface takeover or streaming occurred in Phase 7A.
+Updated 17 October 2026. **The isolated probe has now run on Infinix/DC07 with user-approved USB permission.** Descriptor/native ioctl access succeeded; clock reads returned EBUSY with `snd-usb-audio` bound. The connection closed without an audioserver restart. Valid rootless streaming and 44.1 kHz clock support remain unproven. See [actual device evidence and next experiment boundary](PHASE7A_DEVICE_PROBE_20261017.md). No interface takeover or streaming occurred.
 
 Normal kyEQ playback, library and System EQ are unchanged. The failing Android preferred-mixer experiment is not called by this probe. No DSD, DoP, PEQ, AutoEQ or production UI work was added.
+
+17 October follow-up: [Phase 7B coexistence and takeover safety review](PHASE7B_USB_COEXISTENCE_SAFETY.md) incorporates the user's UAPP + iBasso UAC observation. The proposed audio owner is limited to interfaces 0/1; HID 2 stays untouched. Kernel recovery must be proven before PCM. No physical takeover was added or performed.
+
+Later on 17 October, the user authorized [one Phase 7C physical trial](PHASE7C_PHYSICAL_OWNERSHIP.md): rootless AC0/AS1 ownership, clock 5 GET_RANGE including 44100, release and kernel binding restoration succeeded without an audio-process restart. **Functional recovery failed: the user needed DAC unplug/replug**, so [Phase 7D stopped at Gate 0](PHASE7D_CLOCK_COEXISTENCE.md). Concurrent iBasso control and valid ISO/PCM streaming remain unverified. Earlier pending/EBUSY entries below retain their Phase 7A evidence scope.
 
 ## Decision
 
@@ -89,12 +93,12 @@ No `SET_CUR`, `SET_INTERFACE`, force-claim, driver disconnect/reset, AudioManage
 
 | Requirement | Phase 7A status |
 |---|---|
-| Android14 / DC07 identity | Supplied by user; previous normal Android route known |
-| UsbManager VID/PID, actual descriptor topology | Pending user probe JSON |
-| USB permission / open on firmware | Pending |
-| App UID / native ioctl policy | Pending; emulator invalid-fd tests are not hardware evidence |
-| Clock ranges/current/validity | Pending; do not infer from prior AudioManager mixer attributes or DAC specs |
-| ISO OUT/feedback topology and bandwidth | Pending |
+| Android14 / DC07 identity | Infinix X6739 / API 34; iBasso DC07 Pro, 2fc6:f0b7 |
+| UsbManager VID/PID, actual descriptor topology | Read successfully; stereo PCM16/24/32 alternates; 343 descriptor bytes |
+| USB permission / open on firmware | User-approved permission; connection opened and closed successfully |
+| App UID / native ioctl policy | UID 10335; capabilities/speed/driver queries succeed; invalid ISO request reaches EINVAL validation only |
+| Clock ranges/current/validity | Unknown: clock 5 reads return EBUSY with snd-usb-audio bound; no force claim |
+| ISO OUT/feedback topology and bandwidth | High-speed async OUT 0x01, feedback 0x81; PCM16 descriptor capacity adequate for 44.1k; no actual transfer |
 | Kernel interface takeover and restoration | Not attempted |
 | Rootless valid isochronous streaming | **Not proven** |
 | Bit-perfect delivery | **Not verified** |

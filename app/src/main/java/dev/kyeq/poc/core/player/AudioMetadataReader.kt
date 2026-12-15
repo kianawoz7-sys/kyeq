@@ -1,6 +1,7 @@
 package dev.kyeq.poc.core.player
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaExtractor
 import android.media.MediaFormat
@@ -11,6 +12,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.io.InputStream
+import java.security.MessageDigest
 
 /** Off-thread probing. The incremental scanner calls index only for new/changed file signatures. */
 class AudioMetadataReader(private val context:Context) {
@@ -23,35 +25,43 @@ class AudioMetadataReader(private val context:Context) {
     suspend fun index(song:LocalSong):LocalSong?=probe(song,true).takeIf {it.supportedAudio}?.song
     private suspend fun probe(song:LocalSong,refresh:Boolean):ProbedSong = withContext(Dispatchers.IO) {
         detailMutex.withLock {
-            detailCache[song.uri]?.takeIf { !refresh && (it.song.artworkUri==null || File(Uri.parse(it.song.artworkUri).path ?: "").exists()) }
-                ?.let { return@withLock it }
+            detailCache[song.uri]?.takeIf { entry ->
+                val art = entry.song.artworkUri
+                val artValid = art == null || Uri.parse(art).let { u -> u.scheme != "file" || File(u.path ?: "").exists() }
+                !refresh && artValid
+            }?.let { return@withLock it }
+            val uri=Uri.parse(song.uri)
             val retriever=MediaMetadataRetriever()
             var enriched=song
+            var embeddedBytes:ByteArray?=null
+            var pfdFallback=false
             try {
-                retriever.setDataSource(context,Uri.parse(song.uri))
+                try {
+                    retriever.setDataSource(context,uri)
+                } catch (_:Exception) {
+                    pfdFallback=true
+                    context.contentResolver.openFileDescriptor(uri,"r")?.use { pfd ->
+                        retriever.setDataSource(pfd.fileDescriptor)
+                    }
+                }
                 fun meta(key:Int)=LibraryMapping.clean(retriever.extractMetadata(key))
                 val title=meta(MediaMetadataRetriever.METADATA_KEY_TITLE)
                 val track=meta(MediaMetadataRetriever.METADATA_KEY_CD_TRACK_NUMBER)?.substringBefore('/')?.toIntOrNull()
-                val artwork=retriever.embeddedPicture?.takeIf { it.size<=8_000_000 }?.let { bytes ->
-                    val bounds=BitmapFactory.Options().apply { inJustDecodeBounds=true }
-                    BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
-                    var sample=1
-                    while(maxOf(bounds.outWidth,bounds.outHeight)/sample>600) sample*=2
-                    BitmapFactory.decodeByteArray(bytes,0,bytes.size,BitmapFactory.Options().apply { inSampleSize=sample })?.let { bmp ->
-                        val dir=File(context.cacheDir,"covers").apply { mkdirs() }
-                        val digest=java.security.MessageDigest.getInstance("SHA-256").apply {update(song.uri.toByteArray())}
-                        val file=File(dir,"${digest.digest(bytes).joinToString("") { "%02x".format(it) }}.jpg")
-                        if(!file.exists())file.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG,88,it) }
-                        dir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(100)?.forEach { it.delete() }
-                        bmp.recycle(); Uri.fromFile(file).toString()
-                    }
+                embeddedBytes=retriever.embeddedPicture
+                if(embeddedBytes==null && !pfdFallback) {
+                    embeddedBytes=readEmbeddedPicturePfd(context,uri)
                 }
+                val artwork=embeddedBytes?.takeIf { it.size<=8_000_000 }?.let { bytes -> persistCoverBytes(context,bytes,600) }
+                val bitrate=meta(MediaMetadataRetriever.METADATA_KEY_BITRATE)?.toIntOrNull()?.let { (it/1000).takeIf { kbps -> kbps>0 } }
                 enriched=song.copy(title=title ?: song.title,artist=meta(MediaMetadataRetriever.METADATA_KEY_ARTIST) ?: song.artist,
                     album=meta(MediaMetadataRetriever.METADATA_KEY_ALBUM) ?: song.album,
                     albumArtist=meta(MediaMetadataRetriever.METADATA_KEY_ALBUMARTIST) ?: song.albumArtist,
                     trackNumber=track?.takeIf { it>0 } ?: song.trackNumber,
                     durationMs=meta(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?.takeIf { it>0 } ?: song.durationMs,
-                    artworkUri=artwork ?: song.artworkUri)
+                    artworkUri=artwork ?: song.artworkUri,
+                    genre=meta(MediaMetadataRetriever.METADATA_KEY_GENRE) ?: song.genre,
+                    year=meta(MediaMetadataRetriever.METADATA_KEY_YEAR)?.take(4)?.toIntOrNull()?.takeIf { it in 1900..2100 } ?: song.year,
+                    bitrateKbps=bitrate ?: song.bitrateKbps)
             } catch (e:Exception) {
                 if(e is CancellationException) throw e
                 // Missing/revoked files, unsupported metadata and cache I/O do not crash playback.
@@ -59,7 +69,13 @@ class AudioMetadataReader(private val context:Context) {
             var audioMime:String?=null; var hasVideo=false
             val extractor=MediaExtractor()
             try {
-                extractor.setDataSource(context,Uri.parse(song.uri),null)
+                try {
+                    extractor.setDataSource(context,uri,null)
+                } catch (_:Exception) {
+                    context.contentResolver.openFileDescriptor(uri,"r")?.use { pfd ->
+                        extractor.setDataSource(pfd.fileDescriptor)
+                    }
+                }
                 for(i in 0 until extractor.trackCount) {
                     val f=extractor.getTrackFormat(i)
                     val mime=f.getString(MediaFormat.KEY_MIME)
@@ -73,13 +89,95 @@ class AudioMetadataReader(private val context:Context) {
             } catch(e:Exception) { if(e is CancellationException) throw e }
             finally { runCatching { extractor.release() } }
             // Source depth only from file headers; decoder/output PCM encoding does not establish source depth.
-            runCatching { context.contentResolver.openInputStream(Uri.parse(song.uri))?.use { AudioHeader.read(it) } }
+            runCatching { context.contentResolver.openInputStream(uri)?.use { AudioHeader.read(it) } }
                 .getOrNull()?.let { header -> enriched=enriched.copy(sampleRateHz=header.first ?: enriched.sampleRateHz,bitDepth=header.second) }
             val result=ProbedSong(enriched.copy(albumKey=if(refresh)enriched.album?.let {
                 "safAlbum:$it\u0000${enriched.albumArtist ?: song.folder ?: ""}"
             } else song.albumKey),AudioFilePolicy.supportedStream(audioMime)&&!hasVideo)
             detailCache[song.uri]=result
             result
+        }
+    }
+
+    companion object {
+        private const val MAX_COVERS = 600
+
+        private fun readEmbeddedPicturePfd(context:Context,uri:Uri):ByteArray? = runCatching {
+            context.contentResolver.openFileDescriptor(uri,"r")?.use { pfd ->
+                val r=MediaMetadataRetriever()
+                try {
+                    r.setDataSource(pfd.fileDescriptor)
+                    r.embeddedPicture
+                } finally { runCatching { r.release() } }
+            }
+        }.getOrNull()
+
+        private fun readEmbeddedPicture(context:Context,uri:Uri):ByteArray? {
+            val direct=MediaMetadataRetriever().let { r ->
+                try {
+                    r.setDataSource(context,uri)
+                    r.embeddedPicture
+                } catch (_:Exception) { null }
+                finally { runCatching { r.release() } }
+            }
+            return direct ?: readEmbeddedPicturePfd(context,uri)
+        }
+
+        private fun decodeBoundedBytes(bytes:ByteArray,maxPx:Int):Bitmap? {
+            val bounds=BitmapFactory.Options().apply { inJustDecodeBounds=true }
+            BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
+            if(bounds.outWidth<=0 || bounds.outHeight<=0) return null
+            var sample=1
+            while(maxOf(bounds.outWidth,bounds.outHeight)/sample>maxPx) sample*=2
+            return BitmapFactory.decodeByteArray(bytes,0,bytes.size,BitmapFactory.Options().apply { inSampleSize=sample })
+        }
+
+        private fun coverFile(context:Context,bytes:ByteArray):File {
+            val dir=File(context.filesDir,"covers").apply { mkdirs() }
+            val hash=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+            return File(dir,"$hash.jpg")
+        }
+
+        private fun persistCoverBytes(context:Context,bytes:ByteArray,maxPx:Int=600):String? {
+            val file=coverFile(context,bytes)
+            if(!file.exists()) {
+                val bmp=decodeBoundedBytes(bytes,maxPx) ?: return null
+                try {
+                    file.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG,90,it) }
+                } finally { bmp.recycle() }
+                file.parentFile?.listFiles()?.sortedByDescending { it.lastModified() }?.drop(MAX_COVERS)?.forEach { it.delete() }
+            }
+            return Uri.fromFile(file).toString()
+        }
+
+        fun decodeCoverUri(context:Context,artworkUri:String,maxPx:Int=720):Bitmap? = runCatching {
+            val uri=Uri.parse(artworkUri)
+            if(uri.scheme=="file") {
+                val f=uri.path?.let(::File)?.takeIf { it.exists() } ?: return@runCatching null
+                val bounds=BitmapFactory.Options().apply { inJustDecodeBounds=true }
+                BitmapFactory.decodeFile(f.absolutePath,bounds)
+                if(bounds.outWidth<=0 || bounds.outHeight<=0) return@runCatching null
+                var sample=1
+                while(maxOf(bounds.outWidth,bounds.outHeight)/sample>maxPx) sample*=2
+                BitmapFactory.decodeFile(f.absolutePath,BitmapFactory.Options().apply { inSampleSize=sample })
+            } else {
+                val bounds=BitmapFactory.Options().apply { inJustDecodeBounds=true }
+                context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it,null,bounds) }
+                if(bounds.outWidth<=0 || bounds.outHeight<=0) return@runCatching null
+                var sample=1
+                while(maxOf(bounds.outWidth,bounds.outHeight)/sample>maxPx) sample*=2
+                context.contentResolver.openInputStream(uri)?.use {
+                    BitmapFactory.decodeStream(it,null,BitmapFactory.Options().apply { inSampleSize=sample })
+                }
+            }
+        }.getOrNull()
+
+        fun loadOrExtractCoverBitmap(context:Context,songUri:String?,artworkUri:String?=null,maxPx:Int=720):Bitmap? {
+            if(artworkUri!=null) decodeCoverUri(context,artworkUri,maxPx)?.let { return it }
+            val uri=songUri?.let(Uri::parse) ?: return null
+            val bytes=readEmbeddedPicture(context,uri)?.takeIf { it.size<=8_000_000 } ?: return null
+            persistCoverBytes(context,bytes,600)
+            return decodeBoundedBytes(bytes,maxPx)
         }
     }
 }

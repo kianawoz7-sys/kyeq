@@ -14,14 +14,19 @@ object PlaybackCodec {
         require(saved.queue.size <= 1000)
         val bytes = ByteArrayOutputStream()
         DataOutputStream(bytes).use { out ->
-            out.writeInt(2); out.writeInt(saved.index); out.writeLong(saved.positionMs)
+            out.writeInt(5); out.writeInt(saved.index); out.writeLong(saved.positionMs)
             out.writeBoolean(saved.shuffle); out.writeUTF(saved.repeat.name); out.writeInt(saved.queue.size)
             saved.queue.forEach { s ->
                 listOf(s.id,s.uri,s.fileName,s.title,s.artist,s.album,s.albumArtist,s.folder,s.mimeType,s.artworkUri,s.albumKey)
                     .forEach { out.writeBoolean(it != null); if(it != null) { require(it.length<=8000); out.writeUTF(it) } }
                 out.writeLong(s.durationMs ?: -1); out.writeInt(s.trackNumber ?: -1); out.writeInt(s.discNumber ?: -1)
-                out.writeInt(s.sampleRateHz ?: -1); out.writeInt(s.bitDepth ?: -1)
+                out.writeInt(s.sampleRateHz ?: -1); out.writeInt(s.bitDepth ?: -1); out.writeInt(s.bitrateKbps ?: -1)
             }
+            val order = saved.originalOrder.take(1000).filter { it.length <= 8000 }
+            out.writeInt(order.size); order.forEach { out.writeUTF(it) }
+            out.writeBoolean(saved.smartShuffle)
+            val recs = saved.recommendedIds.take(1000).filter { it.length <= 8000 }
+            out.writeInt(recs.size); recs.forEach { out.writeUTF(it) }
         }
         return Base64.getEncoder().encodeToString(bytes.toByteArray()).also { require(it.length<=4_000_000) }
     }
@@ -29,7 +34,7 @@ object PlaybackCodec {
         if (value == null) return SavedPlayback()
         require(value.length <= 4_000_000)
         return DataInputStream(ByteArrayInputStream(Base64.getDecoder().decode(value))).use { input ->
-            val version=input.readInt(); require(version in 1..2)
+            val version=input.readInt(); require(version in 1..5)
             val index=input.readInt(); val position=input.readLong(); val shuffle=input.readBoolean()
             val repeat=RepeatMode.valueOf(input.readUTF()); val count=input.readInt(); require(count in 0..1000)
             val songs=List(count) {
@@ -37,12 +42,20 @@ object PlaybackCodec {
                 val duration=input.readLong().takeIf { it > 0 }; val track=input.readInt().takeIf { it > 0 }
                 val disc=input.readInt().takeIf { it > 0 }; val rate=input.readInt().takeIf { it > 0 }
                 val bits=input.readInt().takeIf { it > 0 }
+                val bitrate=if(version>=3) input.readInt().takeIf { it > 0 } else null
                 LocalSong(requireNotNull(fields[0]),requireNotNull(fields[1]),requireNotNull(fields[2]),
-                    fields[3],fields[4],fields[5],fields[6],duration,track,disc,fields[7],fields[8],rate,bits,fields[9],fields.getOrNull(10))
+                    fields[3],fields[4],fields[5],fields[6],duration,track,disc,fields[7],fields[8],rate,bits,fields[9],fields.getOrNull(10),bitrateKbps=bitrate)
             }
+            val order=if(version>=4) {
+                val n=input.readInt(); require(n in 0..1000); List(n) { input.readUTF() }
+            } else emptyList()
+            val smart=version>=5 && input.readBoolean()
+            val recs=if(version>=5) {
+                val n=input.readInt(); require(n in 0..1000); List(n) { input.readUTF() }
+            } else emptyList()
             require(songs.isEmpty() || QueueRules.validate(songs, index.coerceIn(songs.indices)))
             require(input.available() == 0)
-            QueueRules.restored(SavedPlayback(songs,index,position,shuffle,repeat))
+            QueueRules.restored(SavedPlayback(songs,index,position,shuffle,repeat,order,smart,recs))
         }
     }
 }

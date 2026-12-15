@@ -105,8 +105,8 @@ class FolderLibraryIntegrationTest {
     @Test fun managementSheetExposesRealCountsRecursionAndNonDestructiveRemoval() {
         val folder=selected()
         StoragePickerMonitor().use {monitor ->
-            compose.onNodeWithText("Library").performScrollTo().performClick()
-            compose.onNodeWithText("Music folders").performClick()
+            compose.onNodeWithText("Folder").performClick()
+            compose.onNodeWithTag("manage-music-folders").performClick()
             compose.onNodeWithTag("music-folders-sheet").assertExists()
             compose.onNodeWithText("3 tracks · Up to date").assertExists()
             compose.onNodeWithText("Internal storage / $path").assertExists()
@@ -124,8 +124,8 @@ class FolderLibraryIntegrationTest {
         val folder=selected()
         runBlocking {library.removeFolder(folder.id)};idle()
         StoragePickerMonitor(cancel=false).use {monitor ->
-            compose.onNodeWithText("Library").performScrollTo().performClick()
-            compose.onNodeWithText("Music folders").performClick()
+            compose.onNodeWithText("Folder").performClick()
+            compose.onNodeWithTag("manage-music-folders").performClick()
             assertTrue(monitor.intents.isEmpty())
             compose.onNodeWithTag("add-music-folder").performClick()
             assertTreeOnly(monitor.intents.single())

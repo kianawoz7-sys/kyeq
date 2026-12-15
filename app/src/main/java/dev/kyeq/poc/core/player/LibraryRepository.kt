@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.*
 
 interface LibraryRepository {
     val state:StateFlow<LibraryState>
+    val stats:StateFlow<PlaybackStatsState>
     /** Explicit user refresh, never called from presentation lifecycle. */
     fun scan()
     suspend fun addFolder(treeUri:String)
@@ -17,6 +18,15 @@ interface LibraryRepository {
     suspend fun scanSubfolders(id:String,enabled:Boolean)
     suspend fun importFiles(uris:List<String>)
     suspend fun details(song:LocalSong):LocalSong
+    suspend fun recordPlay(songId:String) {}
+    suspend fun addPlayTime(songId:String,deltaMs:Long) {}
+    suspend fun toggleFavorite(songId:String) {}
+    suspend fun createPlaylist(name:String):Long = -1L
+    suspend fun deletePlaylist(id:Long) {}
+    suspend fun renamePlaylist(id:Long,name:String) {}
+    suspend fun updatePlaylistCover(id:Long,coverUri:String?) {}
+    suspend fun addToPlaylist(playlistId:Long,songId:String) {}
+    suspend fun removeFromPlaylist(playlistId:Long,songId:String) {}
 }
 
 /** Cache-first library. One actor owns registry/index mutations; one worker probes a reserved root. */
@@ -30,6 +40,8 @@ class AndroidLibraryRepository(context:Context,private val scope:CoroutineScope,
     private val scanner=MusicFolderScanner(reader)
     private val mutable=MutableStateFlow(LibraryState())
     override val state=mutable.asStateFlow()
+    private val mutableStats=MutableStateFlow(PlaybackStatsState())
+    override val stats=mutableStats.asStateFlow()
     private data class Command(val action:suspend ()->Unit,val reply:CompletableDeferred<Unit>?=null)
     private data class Scan(val token:Long,val folder:MusicFolder,val previous:CachedFolderIndex?)
     private val commands=Channel<Command>(Channel.UNLIMITED)
@@ -49,7 +61,9 @@ class AndroidLibraryRepository(context:Context,private val scope:CoroutineScope,
                 val configured=store.load()
                 val cached=indexStore.load(configured.map {it.id}.toSet())
                 val imported=persistence.imports()
+                val loadedStats=runCatching { indexStore.loadStats() }.getOrDefault(PlaybackStatsState())
                 folders=configured;indexed.clear();indexed.putAll(cached);imports=imported
+                mutableStats.value=loadedStats
                 mutable.update {it.copy(songs=mergedSongs(),folders=folders.map {folder ->
                     val saved=cached[folder.id]
                     MusicFolderState(folder,trackCount=saved?.songs?.size ?: 0,
@@ -58,7 +72,8 @@ class AndroidLibraryRepository(context:Context,private val scope:CoroutineScope,
                             saved?.lastScanMs!=null && saved.recursive==folder.scanSubfolders->FolderScanState.READY
                             else->FolderScanState.WAITING
                         },error=saved?.error,lastScanMs=saved?.lastScanMs)
-                },loaded=true,scanning=false,error=null,cacheLoadMs=(System.nanoTime()-started)/1_000_000)}
+                },loaded=true,scanning=false,error=null,cacheLoadMs=(System.nanoTime()-started)/1_000_000,
+                    totalSizeBytes=computedSizeBytes())}
                 loaded=true
             }
             try {load()} catch(e:Exception) {
@@ -131,8 +146,19 @@ class AndroidLibraryRepository(context:Context,private val scope:CoroutineScope,
         persistence.imports(updated);imports=updated;publishSongs()
     }
     override suspend fun details(song:LocalSong)=metadata.details(song)
+    override suspend fun recordPlay(songId:String) { indexStore.recordPlay(songId); mutableStats.value=indexStore.loadStats() }
+    override suspend fun addPlayTime(songId:String,deltaMs:Long) { indexStore.addPlayTime(songId,deltaMs); mutableStats.value=indexStore.loadStats() }
+    override suspend fun toggleFavorite(songId:String) { indexStore.toggleFavorite(songId); mutableStats.value=indexStore.loadStats() }
+    override suspend fun createPlaylist(name:String):Long { val id=indexStore.createPlaylist(name); mutableStats.value=indexStore.loadStats(); return id }
+    override suspend fun deletePlaylist(id:Long) { indexStore.deletePlaylist(id); mutableStats.value=indexStore.loadStats() }
+    override suspend fun renamePlaylist(id:Long,name:String) { indexStore.renamePlaylist(id,name); mutableStats.value=indexStore.loadStats() }
+    override suspend fun updatePlaylistCover(id:Long,coverUri:String?) { indexStore.updatePlaylistCover(id,coverUri); mutableStats.value=indexStore.loadStats() }
+    override suspend fun addToPlaylist(playlistId:Long,songId:String) { indexStore.addToPlaylist(playlistId,songId); mutableStats.value=indexStore.loadStats() }
+    override suspend fun removeFromPlaylist(playlistId:Long,songId:String) { indexStore.removeFromPlaylist(playlistId,songId); mutableStats.value=indexStore.loadStats() }
+    private fun computedSizeBytes():Long =
+        indexed.values.flatMap { it.files }.filter { it.song!=null }.distinctBy { it.song!!.id }.sumOf { it.signature.size ?: 0L }
     private fun mergedSongs()=ScopedLibrary.merge(indexed.mapValues {it.value.songs},imports)
-    private fun publishSongs() {mutable.update {it.copy(songs=mergedSongs())}}
+    private fun publishSongs() {mutable.update {it.copy(songs=mergedSongs(),totalSizeBytes=computedSizeBytes())}}
     private fun publishRegistry() {
         mutable.update {state -> state.copy(folders=folders.map {folder ->
             state.folders.firstOrNull {it.folder.id==folder.id}?.copy(folder=folder) ?: MusicFolderState(folder)

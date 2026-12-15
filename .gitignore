@@ -13,3 +13,8 @@ verification/
 .aws/
 *.keystore
 *.jks
+*.apk
+app/release/
+KyEQ/
+Mentahan-Design/
+target/

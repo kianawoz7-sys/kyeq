@@ -1,0 +1,379 @@
+{
+  "schema": "kyEQ-usb-ownership-v1",
+  "runId": "device-20261017-01",
+  "timeMs": 1792221228454,
+  "model": "Infinix X6739",
+  "api": 34,
+  "uid": 10335,
+  "pid": 14655,
+  "deviceName": "\/dev\/bus\/usb\/002\/002",
+  "vendorId": 12230,
+  "productId": 61623,
+  "events": [
+    {
+      "timeMs": 1792221228483,
+      "name": "baseline-drivers",
+      "data": {
+        "uid": 10335,
+        "pid": 14655,
+        "drivers": [
+          {
+            "interface": 0,
+            "result": 0,
+            "errno": 0,
+            "name": "snd-usb-audio"
+          },
+          {
+            "interface": 1,
+            "result": 0,
+            "errno": 0,
+            "name": "snd-usb-audio"
+          },
+          {
+            "interface": 2,
+            "result": -1,
+            "errno": 61,
+            "name": ""
+          }
+        ]
+      }
+    },
+    {
+      "timeMs": 1792221247157,
+      "name": "claim-control-attempt",
+      "data": 0
+    },
+    {
+      "timeMs": 1792221247172,
+      "name": "claim-control",
+      "data": {
+        "interface": 0,
+        "result": 0,
+        "errno": 0
+      }
+    },
+    {
+      "timeMs": 1792221247174,
+      "name": "after-control-claim",
+      "data": {
+        "uid": 10335,
+        "pid": 14655,
+        "drivers": [
+          {
+            "interface": 0,
+            "result": 0,
+            "errno": 0,
+            "name": "usbfs"
+          },
+          {
+            "interface": 1,
+            "result": 0,
+            "errno": 0,
+            "name": "snd-usb-audio"
+          },
+          {
+            "interface": 2,
+            "result": -1,
+            "errno": 61,
+            "name": ""
+          }
+        ]
+      }
+    },
+    {
+      "timeMs": 1792221263272,
+      "name": "claim-stream-attempt",
+      "data": 1
+    },
+    {
+      "timeMs": 1792221263274,
+      "name": "claim-stream",
+      "data": {
+        "interface": 1,
+        "result": 0,
+        "errno": 0
+      }
+    },
+    {
+      "timeMs": 1792221263275,
+      "name": "after-stream-claim",
+      "data": {
+        "uid": 10335,
+        "pid": 14655,
+        "drivers": [
+          {
+            "interface": 0,
+            "result": 0,
+            "errno": 0,
+            "name": "usbfs"
+          },
+          {
+            "interface": 1,
+            "result": 0,
+            "errno": 0,
+            "name": "usbfs"
+          },
+          {
+            "interface": 2,
+            "result": -1,
+            "errno": 61,
+            "name": ""
+          }
+        ]
+      }
+    },
+    {
+      "timeMs": 1792221263276,
+      "name": "get-streaming-alternate",
+      "data": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "timeMs": 1792221273660,
+      "name": "after-clock-read",
+      "data": {
+        "uid": 10335,
+        "pid": 14655,
+        "drivers": [
+          {
+            "interface": 0,
+            "result": 0,
+            "errno": 0,
+            "name": "usbfs"
+          },
+          {
+            "interface": 1,
+            "result": 0,
+            "errno": 0,
+            "name": "usbfs"
+          },
+          {
+            "interface": 2,
+            "result": -1,
+            "errno": 61,
+            "name": ""
+          }
+        ]
+      }
+    },
+    {
+      "timeMs": 1792221290995,
+      "name": "release-1-attempt",
+      "data": 1
+    },
+    {
+      "timeMs": 1792221290999,
+      "name": "release-1",
+      "data": {
+        "interface": 1,
+        "result": 0,
+        "errno": 0
+      }
+    },
+    {
+      "timeMs": 1792221291006,
+      "name": "release-0-attempt",
+      "data": 0
+    },
+    {
+      "timeMs": 1792221291008,
+      "name": "release-0",
+      "data": {
+        "interface": 0,
+        "result": 0,
+        "errno": 0
+      }
+    },
+    {
+      "timeMs": 1792221291009,
+      "name": "after-both-released",
+      "data": {
+        "uid": 10335,
+        "pid": 14655,
+        "drivers": [
+          {
+            "interface": 0,
+            "result": -1,
+            "errno": 61,
+            "name": ""
+          },
+          {
+            "interface": 1,
+            "result": -1,
+            "errno": 61,
+            "name": ""
+          },
+          {
+            "interface": 2,
+            "result": -1,
+            "errno": 61,
+            "name": ""
+          }
+        ]
+      }
+    },
+    {
+      "timeMs": 1792221314602,
+      "name": "reconnect-control-once-attempt",
+      "data": 0
+    },
+    {
+      "timeMs": 1792221314610,
+      "name": "reconnect-control-once",
+      "data": {
+        "interface": 0,
+        "result": 1,
+        "errno": 0
+      }
+    },
+    {
+      "timeMs": 1792221314613,
+      "name": "after-kernel-reconnect",
+      "data": {
+        "uid": 10335,
+        "pid": 14655,
+        "drivers": [
+          {
+            "interface": 0,
+            "result": 0,
+            "errno": 0,
+            "name": "snd-usb-audio"
+          },
+          {
+            "interface": 1,
+            "result": 0,
+            "errno": 0,
+            "name": "snd-usb-audio"
+          },
+          {
+            "interface": 2,
+            "result": -1,
+            "errno": 61,
+            "name": ""
+          }
+        ]
+      }
+    },
+    {
+      "timeMs": 1792221332586,
+      "name": "before-fd-close",
+      "data": {
+        "uid": 10335,
+        "pid": 14655,
+        "drivers": [
+          {
+            "interface": 0,
+            "result": 0,
+            "errno": 0,
+            "name": "snd-usb-audio"
+          },
+          {
+            "interface": 1,
+            "result": 0,
+            "errno": 0,
+            "name": "snd-usb-audio"
+          },
+          {
+            "interface": 2,
+            "result": -1,
+            "errno": 61,
+            "name": ""
+          }
+        ]
+      }
+    }
+  ],
+  "audioserverBeforeFromHost": "984",
+  "halBeforeFromHost": "948",
+  "rateWrites": 0,
+  "alternateWrites": 0,
+  "hidMutations": 0,
+  "audioPayloadBytes": 0,
+  "validIsoSubmitted": false,
+  "bitPerfectVerified": false,
+  "normalPlaybackVerified": null,
+  "ibassoCoexistenceVerified": null,
+  "connectionOpened": true,
+  "connectionClosed": true,
+  "driverRestored": true,
+  "physicalReconnectRecommended": false,
+  "rawDescriptorsHex": "12010002ef020140c62fb7f0010201020301090245010301008032080b0002010020000904000000010120020924010002042e000008240a050307000011240201010100050203000000000000000c240304010300010500000009040100000102200409040101020102200010240101050101000000020300000000062402010210070501050803010825010000000000070581110400040904010202010220001024010105010100000002030000000006240201031807050105080301082501000000000007058111040004090401030201022000102401010501010000000203000000000624020104200705010508030108250100000000000705811104000409040104020102200010240101050100000080020300000000062402010420070501050803010825010000000000070581110400040904020002030000070921110100012221000705860308000907050503080009",
+  "stage": "COMPLETE",
+  "takeoverAttempted": true,
+  "clock": {
+    "source": 5,
+    "controlInterface": 0,
+    "currentHz": 48000,
+    "valid": true,
+    "ranges": [
+      {
+        "minimum": 44100,
+        "maximum": 44100,
+        "resolution": 0
+      },
+      {
+        "minimum": 48000,
+        "maximum": 48000,
+        "resolution": 0
+      },
+      {
+        "minimum": 88200,
+        "maximum": 88200,
+        "resolution": 0
+      },
+      {
+        "minimum": 96000,
+        "maximum": 96000,
+        "resolution": 0
+      },
+      {
+        "minimum": 176400,
+        "maximum": 176400,
+        "resolution": 0
+      },
+      {
+        "minimum": 192000,
+        "maximum": 192000,
+        "resolution": 0
+      },
+      {
+        "minimum": 352800,
+        "maximum": 352800,
+        "resolution": 0
+      },
+      {
+        "minimum": 384000,
+        "maximum": 384000,
+        "resolution": 0
+      },
+      {
+        "minimum": 705600,
+        "maximum": 705600,
+        "resolution": 0
+      },
+      {
+        "minimum": 768000,
+        "maximum": 768000,
+        "resolution": 0
+      }
+    ],
+    "supports44100": true,
+    "readEvents": [
+      "IN req=1 value=256 index=1280 length=4 result=4 errno=0",
+      "IN req=1 value=512 index=1280 length=1 result=1 errno=0",
+      "IN req=2 value=256 index=1280 length=2 result=2 errno=0",
+      "IN req=2 value=256 index=1280 length=122 result=122 errno=0"
+    ]
+  },
+  "claimedInterfaces": [
+    0,
+    1
+  ],
+  "releasedInterfaces": [
+    1,
+    0
+  ]
+}

@@ -2,13 +2,31 @@
 
 Player-first offline Android music application with the preserved System EQ for third-party apps. Kotlin, Jetpack Compose, Android 10 / API 29+.
 
-## Current milestone: Phase 7A rootless direct USB capability probe
+## Current milestone: Phase 7E attended run stopped before takeover
+
+The user subsequently confirmed manually pressing Play after Pause. [Clarified attended retry](docs/PHASE7E_ATTENDED_RETRY.md): use the existing Stop playback action, release UAPP USB, explicitly keep hands off Play, observe actual USB standby and player/service state before starting the unchanged safety monitor. Fresh physical-trial approval is required. Read-only observer prepared/offline-tested only; no retry executed. Original abort evidence remains intact.
+
+[17 October attended result](docs/PHASE7E_ATTENDED_RESULT_20261017.md): explicit execution approval received, existing probe/test APKs updated without rebuild. After normal Pause passed the initial standby check, the independent monitor detected renewed Android USB playback and aborted. The instrumentation worker never started: zero claims, clock reads/writes, PCM or resets. HAL/audioserver remained stable. Final user check: iBasso volume/filter work, no replug; audible Android playback not tested. This is a preflight stop, not clock rejection or successful ownership recovery. Historical 7D lifecycle FAIL remains unchanged. No retry or Phase 7F started.
+
+## Prepared Phase 7E clock-only experiment
+
+[Phase 7E analysis and attended procedure](docs/PHASE7E_EXPERIMENTAL_CLOCK.md) prepares one isolated AC0/AS1 clock5 experiment, 48000→44100→48000, in the standalone probe. The attended run above stopped before takeover. Replug is accepted only as an experimental recovery workaround; the previous no-replug failure below remains FAIL. HID2 stays untouched, production Android output/player/System EQ remain unchanged. Research, streaming, lifecycle and bit-perfect verdicts are independent; PCM streaming is conditional design only. Probe/test APKs: `D:/kyEQ-build/output/kyEQ-0.7.2-usb-clock-probe.apk` and `kyEQ-0.7.2-usb-clock-probe-androidTest.apk`.
+
+## Preserved result: Phase 7D stopped at recovery gate
+
+[Phase 7D Gate 0 FAIL](docs/PHASE7D_CLOCK_COEXISTENCE.md): the user reported Android USB audio / iBasso UAC functionality after physically reconnecting the DAC. [Phase 7C](docs/PHASE7C_PHYSICAL_OWNERSHIP.md) proved AC0/AS1 ownership, clock readback including 44100, release and kernel binding restoration with stable audio processes; its **overall functional lifecycle is FAIL** despite advancing software USB frames. HID2 was untouched; concurrent UAC ownership remains untested. Gate 1 was not run; Gate 2 was not prepared/run. No new takeover, clock writes, reset, direct PCM or production-player changes.
+
+## Previous review: Phase 7B USB coexistence and safety
+
+[Phase 7B feasibility and safety review](docs/PHASE7B_USB_COEXISTENCE_SAFETY.md) incorporates observed UAPP + iBasso UAC coexistence. Future direct PCM needs exclusive AudioStreaming interface 1 and AudioControl 0 for standard clock requests; HID interface 2 must remain untouched. No takeover or streaming was implemented/executed. Successful ownership/release/functional recovery is required before a PCM experiment. No iBasso hardware controls were added to kyEQ.
+
+## Completed capability work: Phase 7A rootless direct USB probe
 
 An isolated **kyEQ USB Probe** APK (`dev.kyeq.usbprobe`) now enumerates UsbManager devices, requests real user USB permission, parses UAC2 descriptors/clocks and checks native usbfs ioctl validation without sending audio. It does not detach/reset drivers or write sample rates/alternate settings. The existing player, library and System EQ are unchanged; normal Android output remains default.
 
 [Phase 7A research, per-file license audit, Media3/SAF compatibility risks, gated experiment and rollback](docs/PHASE7A_DIRECT_USB_FEASIBILITY.md). Audited decent-player commit: `d039f9d6b1ec30901a5cd6edf72c29cde362a549`; no upstream library/decoder/harness was embedded. Upstream Media3 1.9.3 is not a drop-in replacement for kyEQ's 1.6.1.
 
-Probe artifact: `D:/kyEQ-build/output/kyEQ-0.7.0-usb-capability-probe.apk`. Install alongside the player, open **kyEQ USB Probe**, select DC07 Pro, approve USB access, wait for connection close and export JSON. Hardware execution was deferred by the user; rootless valid ISO streaming and bit-perfect delivery are not proven or implemented. Branch: `phase7a-direct-usb-probe`, baseline `main` / `7f5b2f0`, Git storage on D.
+Probe artifact: `D:/kyEQ-build/output/kyEQ-0.7.0-usb-capability-probe.apk`. Installed alongside the player and [run on Infinix/DC07 on 17 October](docs/PHASE7A_DEVICE_PROBE_20261017.md): user-approved access, stereo PCM16/24/32 alternates, high-speed async OUT/feedback, native ioctl validation reached. Clock reads returned EBUSY while snd-usb-audio owned the interfaces; 44.1k clock support and valid ISO streaming remain unproven. Connection closed, zero USB fds remained, audioserver PID unchanged. No takeover, streaming or bit-perfect claim. Branch: `phase7a-direct-usb-probe`, baseline `main` / `7f5b2f0`, Git storage on D.
 
 Probe validation: **13 parser/clock unit tests + 3 native/lifecycle emulator tests PASS; build PASS; lint 0 errors / 8 warnings**. Existing 133 app tests remain passing; app source is unchanged.
 
@@ -71,6 +89,9 @@ Package dev.kyeq.poc updates the existing debug prototype. A local path is not a
 
 ## Documentation
 
+- [Phase 7E retry review, no-Play handshake and stopped-state observer](docs/PHASE7E_ATTENDED_RETRY.md)
+- [Phase 7E attended preflight stop and separately recorded manual A–D checks](docs/PHASE7E_ATTENDED_RESULT_20261017.md)
+- [Phase 7E clock-only preparation, restoration analysis, risks and manual procedure](docs/PHASE7E_EXPERIMENTAL_CLOCK.md)
 - [Phase 7A direct USB research, standalone probe, compatibility and rollback](docs/PHASE7A_DIRECT_USB_FEASIBILITY.md)
 - [Android 14 USB mixer experiment, measured evidence and deferred physical acceptance](docs/PHASE6_USB_PREFERRED_MIXER.md)
 - [12 October device retest, actual USB output and confirmed vendor teardown crash](docs/PHASE6_DEVICE_TEST_20261012.md)

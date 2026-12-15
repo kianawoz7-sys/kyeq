@@ -76,9 +76,29 @@ class Media3PlayerController(context:Context,override val state:StateFlow<Player
         execute { p ->
             val detail=library.details(songs[index])
             val queue=songs.toMutableList().apply { set(index,detail) }
+            val shuffled=p.shuffleModeEnabled && queue.size>1
+            // With shuffle on, the service re-shuffles the new queue around the tapped song (it plays first,
+            // the rest follow in random order) when shuffle is switched back on.
+            if(shuffled) p.shuffleModeEnabled=false
             p.setMediaItems(queue.map { it.mediaItem() },index,0L)
+            if(shuffled) p.shuffleModeEnabled=true
+            upNextAnchorId=null; upNextCount=0
             activateInternal(); p.prepare(); p.play()
         }
+    }
+    private var upNextAnchorId:String?=null
+    private var upNextCount=0
+    override fun playNext(song:LocalSong)=execute { p ->
+        if(p.mediaItemCount==0) {
+            p.setMediaItems(listOf(song.mediaItem()),0,0L); activateInternal(); p.prepare(); p.play()
+            return@execute
+        }
+        if(p.mediaItemCount>=1000) { runtime.update { it.copy(error="The queue is full (maximum 1000 songs).") }; return@execute }
+        val currentId=p.currentMediaItem?.mediaId
+        if(currentId!=upNextAnchorId) { upNextAnchorId=currentId; upNextCount=0 }
+        val at=(p.currentMediaItemIndex+1+upNextCount).coerceIn(0,p.mediaItemCount)
+        p.addMediaItem(at,song.mediaItem())
+        upNextCount++
     }
     override fun command(command:String)=execute { p ->
         when(command) {
@@ -92,11 +112,25 @@ class Media3PlayerController(context:Context,override val state:StateFlow<Player
         if(p.isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)) p.seekTo(positionMs.coerceAtLeast(0))
     }
     override fun enqueue(song:LocalSong)=execute { p -> if(p.mediaItemCount<1000) p.addMediaItem(song.mediaItem()) }
-    override fun remove(index:Int)=execute { p -> if(index in 0 until p.mediaItemCount) p.removeMediaItem(index) }
+    override fun remove(index:Int)=execute { p -> if(index in 0 until p.mediaItemCount) {
+        val ahead=index-p.currentMediaItemIndex
+        if(ahead in 1..upNextCount) upNextCount--
+        p.removeMediaItem(index)
+    } }
     override fun playQueueIndex(index:Int)=execute { p -> if(index in 0 until p.mediaItemCount) {
         activateInternal(); p.seekTo(index,0); p.prepare(); p.play()
     } }
-    override fun shuffle(enabled:Boolean)=execute { it.shuffleModeEnabled=enabled }
+    /** Plain on/off (e.g. "Putar acak"): keeps Smart Shuffle if the user already chose it. */
+    override fun shuffle(enabled:Boolean)=shuffleMode(when {
+        !enabled -> ShuffleMode.OFF
+        SmartShuffleState.enabled.value -> ShuffleMode.SMART
+        else -> ShuffleMode.ON
+    })
+    override fun shuffleMode(mode:ShuffleMode)=execute { p ->
+        // The service reacts to both signals idempotently, so their arrival order doesn't matter.
+        SmartShuffleState.enabled.value=mode==ShuffleMode.SMART
+        p.shuffleModeEnabled=mode!=ShuffleMode.OFF
+    }
     override fun repeat(mode:RepeatMode)=execute { it.repeatMode=when(mode) {
         RepeatMode.OFF->Player.REPEAT_MODE_OFF; RepeatMode.ALL->Player.REPEAT_MODE_ALL; RepeatMode.ONE->Player.REPEAT_MODE_ONE
     } }

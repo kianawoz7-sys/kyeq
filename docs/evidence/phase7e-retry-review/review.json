@@ -1,0 +1,70 @@
+{
+  "schema": "kyeq-phase7e-retry-review-v1",
+  "dateLocal": "2026-10-17",
+  "timezone": "Asia/Jakarta",
+  "status": "PREPARED_AWAITING_FRESH_APPROVAL",
+  "priorRunId": "clock-20261017-01",
+  "proposedNewRunId": "clock-20261017-02",
+  "laterUserClarification": {
+    "source": "User message requesting this review",
+    "statement": "The user manually restarted kyEQ music after it paused.",
+    "interpretation": "Likely explanation consistent with recorded renewed Android USB playback; input origin was not identified in the original snapshots."
+  },
+  "priorResultUnchanged": "ABORTED_PREFLIGHT_NO_TAKEOVER",
+  "priorResearchUnchanged": "NOT_RUN",
+  "historical7DNoReplugRecovery": "FAIL_REPLUG_REQUIRED",
+  "playerReview": {
+    "queueRestorationRequestsPlay": false,
+    "savedPlaybackContainsAutoplayFlag": false,
+    "controllerConnectRequestsPlay": false,
+    "stopClearsPlayWhenReady": true,
+    "mixerTransitionMayRestoreCapturedPlayIntent": true,
+    "priorKyEqProcessPidBeforeAndAfter": 13935,
+    "samePidRulesOutServiceInstanceRecreation": false,
+    "spontaneousServiceAutoplayEstablished": false,
+    "newColdServiceRestartTestPerformed": false,
+    "liveHandsOffObservationPerformed": false
+  },
+  "revisedPreflight": {
+    "normalBaselinePlaybackWindowSeparate": true,
+    "requireExistingStopPlaybackAction": true,
+    "requireManualUappUsbRelease": true,
+    "requireExplicitNoPlayHandshake": true,
+    "keepIbassoAvailable": true,
+    "observeActualUsbStandby": true,
+    "pausedLabelAloneSufficient": false,
+    "readOnlySnapshots": 9,
+    "minimumIntervalMs": 2000,
+    "minimumObservationSpanMs": 16000,
+    "recordProcessAndLocalServiceIdentity": true,
+    "observerSendsMediaCommands": false,
+    "observerStartsHardwareTrial": false,
+    "existingIndependentMonitorStillRequired": true,
+    "freshPhysicalTrialApprovalReceived": false,
+    "freshHandsOffHandshakeReceived": false,
+    "automaticRetry": false,
+    "clearOldAbortOrOneShotMarkers": false,
+    "clockHz": [48000, 44100, 48000],
+    "pcmAllowed": false
+  },
+  "offlineValidation": {
+    "existingStandbyChecksPassed": 8,
+    "newStoppedStateChecksPassed": 10,
+    "storedPausedStandbyCapture": "PASS",
+    "storedPlayingActiveUsbCapture": "REJECTED",
+    "powerShellSyntax": "PASS",
+    "liveDeviceValidation": "NOT_RUN"
+  },
+  "thisTurnOperations": {
+    "phoneCommands": 0,
+    "installs": 0,
+    "rebuilds": 0,
+    "mediaCommands": 0,
+    "usbOpens": 0,
+    "takeovers": 0,
+    "clockTransactions": 0,
+    "pcmBytes": 0,
+    "productionPlayerChanges": false,
+    "existingSafetyGuardChanges": false
+  }
+}

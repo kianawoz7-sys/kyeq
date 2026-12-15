@@ -1,0 +1,100 @@
+{
+  "schema": "kyeq-phase7e-attended-result-v1",
+  "dateLocal": "2026-10-17",
+  "timezone": "Asia/Jakarta",
+  "runId": "clock-20261017-01",
+  "outcome": "ABORTED_PREFLIGHT_NO_TAKEOVER",
+  "explicitUserApproval": true,
+  "experimentalReplugRiskAccepted": true,
+  "preparedApksInstalledWithoutRebuild": true,
+  "baselineManualReply": "Semua baseline berfungsi; playback berhenti, UAPP dilepas, iBasso terbuka",
+  "baselineSoftware": {
+    "initialUsbStandby": false,
+    "normalMediaPauseCommands": 1,
+    "afterPauseUsbStandby": true,
+    "afterPauseKyEqState": "PAUSED",
+    "afterPauseActiveItemId": 5,
+    "monitorStartCount": 1,
+    "monitorAbortTimeLocal": "2026-10-17T14:53:13.400+07:00",
+    "monitorAbortReason": "ANDROID_USB_OUTPUT_NOT_STANDBY",
+    "usbOutputIoHandleAtAbort": 21,
+    "activeTracksAtAbort": 1,
+    "activeTrackAtAbort": 4318,
+    "activeTrackClientPidAtAbort": 13935,
+    "subsequentKyEqState": "PLAYING",
+    "subsequentActiveItemId": 26,
+    "playbackRestartCause": "NOT_ESTABLISHED"
+  },
+  "physicalActions": {
+    "instrumentationWorkerStarted": false,
+    "probeUsbDeviceOpens": 0,
+    "controlInterfaceClaimAttempts": 0,
+    "streamingInterfaceClaimAttempts": 0,
+    "clockReads": 0,
+    "targetSetAttempts": 0,
+    "restoreSetAttempts": 0,
+    "kernelReconnectAttempts": 0,
+    "hidMutations": 0,
+    "pcmBytes": 0,
+    "deviceResets": 0,
+    "automaticRetries": 0,
+    "abortGateReset": false
+  },
+  "results": {
+    "controlInterfaceAcquisition": "NOT_ATTEMPTED",
+    "streamingInterfaceAcquisition": "NOT_ATTEMPTED",
+    "clockSetResult": null,
+    "clockGetCurHz": null,
+    "clockValid": null,
+    "originalClockRestoration": "NOT_NEEDED_NO_CLOCK_WRITE",
+    "kernelDriverRestoration": "NOT_NEEDED_NO_TAKEOVER",
+    "research": "NOT_RUN",
+    "streaming": "NOT_RUN",
+    "ibassoControlsDuringOwnership": "NOT_TESTED",
+    "lifecycleAfterOwnership": "NOT_TESTED",
+    "bitPerfect": "NOT_VERIFIED"
+  },
+  "stabilityAndCleanup": {
+    "audioserverBefore": 984,
+    "audioserverAfter": 984,
+    "halBefore": 948,
+    "halAfter": 948,
+    "newCrashBufferLines": 0,
+    "monitorExited": true,
+    "new7ETakeoverMarkerPresent": false,
+    "ownershipActiveMarkerPresent": false,
+    "deviceTrialJournalPresent": false,
+    "old7CTakeoverMarkerPreserved": true,
+    "hostAbortMarkerPreserved": true
+  },
+  "finalManualAnswers": {
+    "scope": "Final condition after preflight abort, not post-ownership recovery",
+    "A": {
+      "check": "Audible normal Android USB playback before reconnect",
+      "replyExact": "Belum diuji",
+      "result": "NOT_TESTED"
+    },
+    "B": {
+      "check": "iBasso hardware volume before reconnect",
+      "replyExact": "Ya, berfungsi",
+      "result": "PASS_MANUAL"
+    },
+    "C": {
+      "check": "iBasso digital filters before reconnect",
+      "replyExact": "Ya, berfungsi",
+      "result": "PASS_MANUAL"
+    },
+    "D": {
+      "check": "Was unplug/replug required since baseline",
+      "replyExact": "Tidak perlu; DAC tetap terpasang",
+      "physicalReplugRequired": false,
+      "physicalReplugPerformed": false
+    }
+  },
+  "historical7DNoReplugRecovery": "FAIL_REPLUG_REQUIRED",
+  "implementationChanged": false,
+  "productionPlayerChanged": false,
+  "phase7FStarted": false,
+  "rawEvidenceDirectory": "D:/kyEQ-build/phase7e/clock-20261017-01",
+  "decision": "STOP_ON_FAILED_PREFLIGHT_GATE_NO_AUTOMATIC_RETRY"
+}

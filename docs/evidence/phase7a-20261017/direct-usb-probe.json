@@ -1,0 +1,371 @@
+{
+  "schema": "kyEQ-direct-usb-probe-v1",
+  "timeMs": 1792218682266,
+  "model": "Infinix X6739",
+  "api": 34,
+  "fingerprint": "Infinix\/X6739-GL\/Infinix-X6739:14\/UP1A.231005.007\/250610V824:user\/release-keys",
+  "device": {
+    "name": "\/dev\/bus\/usb\/002\/002",
+    "product": "iBasso DC07 Pro",
+    "manufacturer": "iBasso",
+    "vendorId": 12230,
+    "productId": 61623,
+    "class": 239,
+    "configurationCount": 1
+  },
+  "rateWrites": 0,
+  "alternateSettingWrites": 0,
+  "kernelDetachCalls": 0,
+  "audioPayloadBytes": 0,
+  "isoStreamingVerified": false,
+  "bitPerfectVerified": false,
+  "connectionOpened": true,
+  "connectionClosed": true,
+  "activeConfiguration": 1,
+  "descriptorBytes": 343,
+  "rawDescriptorsHex": "12010002ef020140c62fb7f0010201020301090245010301008032080b0002010020000904000000010120020924010002042e000008240a050307000011240201010100050203000000000000000c240304010300010500000009040100000102200409040101020102200010240101050101000000020300000000062402010210070501050803010825010000000000070581110400040904010202010220001024010105010100000002030000000006240201031807050105080301082501000000000007058111040004090401030201022000102401010501010000000203000000000624020104200705010508030108250100000000000705811104000409040104020102200010240101050100000080020300000000062402010420070501050803010825010000000000070581110400040904020002030000070921110100012221000705860308000907050503080009",
+  "native": {
+    "uid": 10335,
+    "pid": 18449,
+    "capsResult": 0,
+    "capsErrno": 0,
+    "capsMask": 509,
+    "speed": 3,
+    "speedErrno": 0,
+    "invalidIsoResult": -1,
+    "invalidIsoErrno": 22,
+    "isoStreamingVerified": false,
+    "payloadBytes": 0,
+    "drivers": [
+      {
+        "interface": 0,
+        "result": 0,
+        "errno": 0,
+        "name": "snd-usb-audio"
+      },
+      {
+        "interface": 1,
+        "result": 0,
+        "errno": 0,
+        "name": "snd-usb-audio"
+      },
+      {
+        "interface": 2,
+        "result": 0,
+        "errno": 0,
+        "name": "usbfs"
+      }
+    ]
+  },
+  "interfaces": [
+    {
+      "configuration": 1,
+      "interface": 0,
+      "alternate": 0,
+      "class": 1,
+      "subclass": 1,
+      "protocol": 32,
+      "controlInterface": null,
+      "terminalLink": null,
+      "formats": null,
+      "formatType": null,
+      "channels": null,
+      "subslotBytes": null,
+      "bitResolution": null,
+      "isPcmIsoOut": false,
+      "endpoints": []
+    },
+    {
+      "configuration": 1,
+      "interface": 1,
+      "alternate": 0,
+      "class": 1,
+      "subclass": 2,
+      "protocol": 32,
+      "controlInterface": 0,
+      "terminalLink": null,
+      "formats": null,
+      "formatType": null,
+      "channels": null,
+      "subslotBytes": null,
+      "bitResolution": null,
+      "isPcmIsoOut": false,
+      "endpoints": []
+    },
+    {
+      "configuration": 1,
+      "interface": 1,
+      "alternate": 1,
+      "class": 1,
+      "subclass": 2,
+      "protocol": 32,
+      "controlInterface": 0,
+      "terminalLink": 1,
+      "formats": 1,
+      "formatType": 1,
+      "channels": 2,
+      "subslotBytes": 2,
+      "bitResolution": 16,
+      "isPcmIsoOut": true,
+      "endpoints": [
+        {
+          "address": 1,
+          "attributes": 5,
+          "isIso": true,
+          "direction": "OUT",
+          "syncType": 1,
+          "usageType": 0,
+          "rawMaxPacketSize": 776,
+          "interval": 1,
+          "ssBytesPerInterval": null
+        },
+        {
+          "address": 129,
+          "attributes": 17,
+          "isIso": true,
+          "direction": "IN",
+          "syncType": 0,
+          "usageType": 1,
+          "rawMaxPacketSize": 4,
+          "interval": 4,
+          "ssBytesPerInterval": null
+        }
+      ]
+    },
+    {
+      "configuration": 1,
+      "interface": 1,
+      "alternate": 2,
+      "class": 1,
+      "subclass": 2,
+      "protocol": 32,
+      "controlInterface": 0,
+      "terminalLink": 1,
+      "formats": 1,
+      "formatType": 1,
+      "channels": 2,
+      "subslotBytes": 3,
+      "bitResolution": 24,
+      "isPcmIsoOut": true,
+      "endpoints": [
+        {
+          "address": 1,
+          "attributes": 5,
+          "isIso": true,
+          "direction": "OUT",
+          "syncType": 1,
+          "usageType": 0,
+          "rawMaxPacketSize": 776,
+          "interval": 1,
+          "ssBytesPerInterval": null
+        },
+        {
+          "address": 129,
+          "attributes": 17,
+          "isIso": true,
+          "direction": "IN",
+          "syncType": 0,
+          "usageType": 1,
+          "rawMaxPacketSize": 4,
+          "interval": 4,
+          "ssBytesPerInterval": null
+        }
+      ]
+    },
+    {
+      "configuration": 1,
+      "interface": 1,
+      "alternate": 3,
+      "class": 1,
+      "subclass": 2,
+      "protocol": 32,
+      "controlInterface": 0,
+      "terminalLink": 1,
+      "formats": 1,
+      "formatType": 1,
+      "channels": 2,
+      "subslotBytes": 4,
+      "bitResolution": 32,
+      "isPcmIsoOut": true,
+      "endpoints": [
+        {
+          "address": 1,
+          "attributes": 5,
+          "isIso": true,
+          "direction": "OUT",
+          "syncType": 1,
+          "usageType": 0,
+          "rawMaxPacketSize": 776,
+          "interval": 1,
+          "ssBytesPerInterval": null
+        },
+        {
+          "address": 129,
+          "attributes": 17,
+          "isIso": true,
+          "direction": "IN",
+          "syncType": 0,
+          "usageType": 1,
+          "rawMaxPacketSize": 4,
+          "interval": 4,
+          "ssBytesPerInterval": null
+        }
+      ]
+    },
+    {
+      "configuration": 1,
+      "interface": 1,
+      "alternate": 4,
+      "class": 1,
+      "subclass": 2,
+      "protocol": 32,
+      "controlInterface": 0,
+      "terminalLink": 1,
+      "formats": 2147483648,
+      "formatType": 1,
+      "channels": 2,
+      "subslotBytes": 4,
+      "bitResolution": 32,
+      "isPcmIsoOut": false,
+      "endpoints": [
+        {
+          "address": 1,
+          "attributes": 5,
+          "isIso": true,
+          "direction": "OUT",
+          "syncType": 1,
+          "usageType": 0,
+          "rawMaxPacketSize": 776,
+          "interval": 1,
+          "ssBytesPerInterval": null
+        },
+        {
+          "address": 129,
+          "attributes": 17,
+          "isIso": true,
+          "direction": "IN",
+          "syncType": 0,
+          "usageType": 1,
+          "rawMaxPacketSize": 4,
+          "interval": 4,
+          "ssBytesPerInterval": null
+        }
+      ]
+    },
+    {
+      "configuration": 1,
+      "interface": 2,
+      "alternate": 0,
+      "class": 3,
+      "subclass": 0,
+      "protocol": 0,
+      "controlInterface": null,
+      "terminalLink": null,
+      "formats": null,
+      "formatType": null,
+      "channels": null,
+      "subslotBytes": null,
+      "bitResolution": null,
+      "isPcmIsoOut": false,
+      "endpoints": [
+        {
+          "address": 134,
+          "attributes": 3,
+          "isIso": false,
+          "direction": "IN",
+          "syncType": 0,
+          "usageType": 0,
+          "rawMaxPacketSize": 8,
+          "interval": 9,
+          "ssBytesPerInterval": null
+        },
+        {
+          "address": 5,
+          "attributes": 3,
+          "isIso": false,
+          "direction": "OUT",
+          "syncType": 0,
+          "usageType": 0,
+          "rawMaxPacketSize": 8,
+          "interval": 9,
+          "ssBytesPerInterval": null
+        }
+      ]
+    }
+  ],
+  "terminals": [
+    {
+      "config": 1,
+      "controlInterface": 0,
+      "id": 1,
+      "clock": 5
+    },
+    {
+      "config": 1,
+      "controlInterface": 0,
+      "id": 4,
+      "clock": 5
+    }
+  ],
+  "clocks": [
+    {
+      "config": 1,
+      "controlInterface": 0,
+      "id": 5,
+      "type": "SOURCE",
+      "controls": 7,
+      "attributes": 3,
+      "sources": [],
+      "currentHz": null,
+      "valid": null,
+      "selectedPin": null,
+      "ranges": [],
+      "readEvents": [
+        "IN req=1 value=256 index=1280 length=4 result=-1 errno=16",
+        "IN req=1 value=512 index=1280 length=1 result=-1 errno=16",
+        "IN req=2 value=256 index=1280 length=2 result=-1 errno=16"
+      ]
+    }
+  ],
+  "warnings": [],
+  "pcm44100Candidates": [
+    {
+      "configuration": 1,
+      "interface": 1,
+      "alternate": 1,
+      "terminalClock": 5,
+      "resolvedClock": 5,
+      "subslotBytes": 2,
+      "bitResolution": 16,
+      "clockAdvertises44100": null,
+      "clockValid": null,
+      "packetCapacityAdequate": true
+    },
+    {
+      "configuration": 1,
+      "interface": 1,
+      "alternate": 2,
+      "terminalClock": 5,
+      "resolvedClock": 5,
+      "subslotBytes": 3,
+      "bitResolution": 24,
+      "clockAdvertises44100": null,
+      "clockValid": null,
+      "packetCapacityAdequate": true
+    },
+    {
+      "configuration": 1,
+      "interface": 1,
+      "alternate": 3,
+      "terminalClock": 5,
+      "resolvedClock": 5,
+      "subslotBytes": 4,
+      "bitResolution": 32,
+      "clockAdvertises44100": null,
+      "clockValid": null,
+      "packetCapacityAdequate": true
+    }
+  ],
+  "rootlessIoctlPreflight": "VALIDATION_REACHED_NOT_STREAMING_PROOF",
+  "conclusion": "Candidate for a separately approved ownership\/streaming experiment; no valid ISO transfer was submitted"
+}

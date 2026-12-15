@@ -66,9 +66,11 @@ class LocalPlayerIntegrationTest {
         compose.onNodeWithTag("local-player").assertExists()
         compose.waitUntil(5000) {compose.onAllNodesWithContentDescription("Album artwork").fetchSemanticsNodes().isNotEmpty()}
         capture("local-now-playing")
-        compose.onNodeWithText("Queue · 3").performScrollTo().performClick()
+        compose.onNodeWithTag("mini-player").performClick()
+        compose.onNodeWithText("Queue · 3").performClick()
         compose.onNodeWithText("Queue").assertExists()
         compose.onNodeWithText("Done").performClick()
+        compose.onNodeWithContentDescription("Close now playing").performClick()
         compose.waitForIdle()
         compose.runOnIdle {controller.seek(5000)}
         compose.waitUntil(5000) {controller.state.value.positionMs>=5000}
@@ -80,9 +82,6 @@ class LocalPlayerIntegrationTest {
         compose.waitUntil(5000) {controller.state.value.queue.size==4&&controller.state.value.shuffle&&controller.state.value.repeat==RepeatMode.ALL}
         compose.activityRule.scenario.recreate()
         compose.waitUntil(5000) {controller.state.value.playing}
-        compose.runOnIdle {controller.selectSource(PlaybackSource.EXTERNAL_SESSION)}
-        compose.waitUntil(5000) {controller.source.value==PlaybackSource.EXTERNAL_SESSION&&!controller.state.value.playing}
-        compose.onNodeWithTag("eq-panel").assertExists()
         compose.runOnIdle {controller.playQueueIndex(1)}
         compose.waitUntil(10000) {controller.source.value==PlaybackSource.INTERNAL_PLAYER&&controller.state.value.playing&&controller.state.value.index==1}
         compose.onNodeWithTag("local-player").assertExists()
@@ -102,14 +101,12 @@ class LocalPlayerIntegrationTest {
         assertTrue(LibraryMapping.groups(songs,LibrarySection.FOLDERS).any {it.label.contains("kyEQ-Proof")})
         compose.runOnIdle {controller.selectSource(PlaybackSource.INTERNAL_PLAYER)}
         compose.waitUntil(5000) {controller.source.value==PlaybackSource.INTERNAL_PLAYER}
-        compose.onNodeWithText("Library").performScrollTo().performClick()
-        compose.onNodeWithTag("library-sheet").assertExists()
-        compose.onNodeWithText("Albums").performClick()
-        compose.onNode(hasText("Local Player Proof") and hasAnyAncestor(hasTestTag("library-sheet"))).assertExists()
-        compose.onNodeWithText("Folders").performClick()
-        compose.onNodeWithText("Internal storage / Music/kyEQ-Proof").performClick()
-        compose.onNodeWithTag("library-list").performScrollToNode(hasText(songs.first().displayTitle))
-        compose.onNode(hasText(songs.first().displayTitle) and hasAnyAncestor(hasTestTag("library-sheet"))).assertExists()
+        compose.onNodeWithText("Album").performClick()
+        compose.onNodeWithTag("collection-grid").assertExists()
+        compose.onNodeWithText("Local Player Proof").assertExists()
+        compose.onNodeWithText("Folder").performClick()
+        compose.onNodeWithTag("folder-list").performScrollToNode(hasText(songs.first().displayTitle))
+        compose.onNodeWithText(songs.first().displayTitle).assertExists()
         capture("local-library-folder")
     }
     @Test fun backgroundPlaybackPublishesNotificationAndSystemTransport() {

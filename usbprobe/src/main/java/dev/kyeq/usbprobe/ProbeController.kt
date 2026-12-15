@@ -56,6 +56,10 @@ class ProbeController(private val context: Context,private val scope: CoroutineS
     fun select(name: String) {if(!mutable.value.busy) mutable.update {it.copy(selected=name.takeIf {v -> it.devices.any {d -> d.deviceName==v}})}}
     fun request() {
         if(mutable.value.busy || job?.isCompleted==false) return
+        if(context.filesDir.resolve("ownership-active").exists()) {
+            mutable.update {it.copy(error="Phase 7C ownership worker active. Parallel read probe disabled.")}
+            return
+        }
         val device=manager.deviceList[mutable.value.selected] ?: run {mutable.update {it.copy(error="Select the actual USB DAC first.")};return}
         mutable.update {it.copy(busy=true,phase="Requesting USB access",error=null,report=null)}
         if(manager.hasPermission(device)) start(device)

@@ -3,9 +3,11 @@ package dev.kyeq.poc.core.audio
 import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
-import dev.kyeq.poc.core.model.*
 
-/** GET_DEVICES_OUTPUTS is inventory, not the foreign player's routed AudioTrack. */
+enum class OutputCategory { DEFAULT_INTERNAL, BLUETOOTH, USB_AUDIO, OTHER }
+data class OutputDevice(val id: Int, val name: String, val type: Int, val category: OutputCategory)
+data class OutputInformation(val devices: List<OutputDevice> = emptyList(), val note: String? = null)
+
 class OutputDeviceRepository(context: Context) {
     private val manager = context.getSystemService(AudioManager::class.java)
     fun read(): OutputInformation = try {
@@ -22,6 +24,6 @@ class OutputDeviceRepository(context: Context) {
             OutputDevice(it.id, it.productName.toString(), it.type, category)
         })
     } catch (e: RuntimeException) {
-        OutputInformation(note = "Output inventory unavailable: ${e.message}; active route unconfirmed.")
+        OutputInformation(note = "Output inventory unavailable: ${e.message}.")
     }
 }

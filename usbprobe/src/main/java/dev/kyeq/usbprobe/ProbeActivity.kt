@@ -49,7 +49,7 @@ class ProbeActivity: ComponentActivity() {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
                         verticalArrangement=Arrangement.spacedBy(12.dp)) {
                         Text("kyEQ · Direct USB capability probe",style=MaterialTheme.typography.titleLarge)
-                        Text("Phase 7A only. No audio streaming, mixer preferences, kernel-driver detach, sample-rate writes or alternate-setting changes.")
+                        Text("This button runs the Phase 7A read probe. The separate Phase 7C ownership-only test is host-controlled and may detach audio interfaces 0/1. No PCM, sample-rate writes, device reset or HID changes.")
                         TextButton(onClick=vm.probe::refresh,enabled=!state.busy) {Text("Detect USB devices")}
                         if(state.devices.isEmpty()) Text("No USB host device detected. Connect DC07 Pro.")
                         state.devices.forEach {device ->

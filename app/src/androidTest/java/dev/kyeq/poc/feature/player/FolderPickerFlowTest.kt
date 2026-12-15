@@ -24,14 +24,13 @@ class FolderPickerFlowTest {
         check(Build.MODEL.contains("sdk")||Build.FINGERPRINT.contains("generic"))
         compose.runOnIdle {KyEqGraph.player.selectSource(PlaybackSource.INTERNAL_PLAYER)}
         compose.waitUntil(30000) {KyEqGraph.library.state.value.let {it.loaded&&!it.scanning}}
-        compose.onNodeWithText("Library").performScrollTo().performClick()
+        compose.onNodeWithText("Folder").performClick()
     }
 
     @Test fun musicFoldersOpensManagerFirstAndOnlyAddLaunchesTreePicker() {
         StoragePickerMonitor().use {monitor ->
             compose.onNodeWithTag("manage-music-folders").performClick()
             compose.onNodeWithTag("music-folders-sheet").assertExists()
-            compose.onNodeWithTag("library-sheet").assertDoesNotExist()
             assertTrue("Music folders must not launch a picker",monitor.intents.isEmpty())
             compose.onNodeWithTag("add-music-folder").performClick()
             compose.waitUntil(5000) {monitor.intents.isNotEmpty()}
@@ -51,7 +50,7 @@ class FolderPickerFlowTest {
             compose.waitUntil(5000) {monitor.intents.isNotEmpty()}
             assertTreeOnly(monitor.intents.single())
             compose.onNodeWithText("Done").performClick()
-            compose.onNodeWithTag("library-sheet").assertExists()
+            compose.onNodeWithTag("folder-list").assertExists()
             assertEquals(1,monitor.intents.size)
         }
     }
@@ -65,7 +64,7 @@ class FolderPickerFlowTest {
             assertEquals("*/*",intent.type)
             assertTrue(intent.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE,false))
             assertArrayEquals(arrayOf("audio/*"),intent.getStringArrayExtra(Intent.EXTRA_MIME_TYPES))
-            compose.onNodeWithTag("library-sheet").assertExists()
+            compose.onNodeWithTag("folder-list").assertExists()
             compose.onNodeWithTag("music-folders-sheet").assertDoesNotExist()
         }
     }

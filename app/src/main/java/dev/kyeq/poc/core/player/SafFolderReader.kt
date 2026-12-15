@@ -69,6 +69,8 @@ class SafFolderReader(private val context:Context,private val metadata:AudioMeta
         return LocalSong(key,uri.toString(),file.name,folder=SafIdentity.path(tree.authority!!,parent.id,parent.name),mimeType=file.mime)
     }
     override suspend fun audio(folder:MusicFolder,file:FolderDocument,parent:FolderDocument):LocalSong?=metadata.index(source(folder,file,parent))
+    override fun coverUri(folder:MusicFolder,imageFile:FolderDocument):String =
+        DocumentsContract.buildDocumentUriUsingTree(Uri.parse(folder.treeUri),imageFile.id).toString()
     override fun rebind(folder:MusicFolder,file:FolderDocument,parent:FolderDocument,song:LocalSong):LocalSong {
         val source=source(folder,file,parent)
         return song.copy(uri=source.uri,folder=source.folder)

@@ -1,0 +1,21 @@
+{
+  "probeTimeLocal": "2026-10-17T13:31:22.2660000+07:00",
+  "apkSha256": "72959336D05D3F6A70C5D71E094DFD7448AB2B0325596BB3CD49924B55055A5C",
+  "descriptorBytes": 343,
+  "descriptorSha256": "51E407564CCEEFDFFD328275E7C285A37C89491965D698285B78DFE757DE51A7",
+  "descriptorMatchesJson": true,
+  "audioserverPidBefore": "984",
+  "audioserverPidAfter": "984",
+  "audioserverPidUnchanged": true,
+  "probeProcessIdInspected": 18449,
+  "fdListingCaptured": true,
+  "usbDeviceFdCountAfter": 0,
+  "usbRemainsInAudioPolicy": true,
+  "crashBufferHasEntriesDuringProbe": false,
+  "procAlsaStreamRead": "Permission denied to shell; no privilege escalation attempted",
+  "audioPlaybackTested": false,
+  "rateOrAlternateWritesAttempted": false,
+  "kernelTakeoverAttempted": false,
+  "validIsoSubmitted": false,
+  "verificationNotes": "One permission-authorized read probe. USB policy presence is not evidence of physical routed audio. No valid ISO/audio stream, DAC display check, clock write or ownership/rebind test."
+}

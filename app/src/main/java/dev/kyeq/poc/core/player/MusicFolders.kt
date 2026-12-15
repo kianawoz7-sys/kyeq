@@ -54,11 +54,51 @@ object AudioFilePolicy {
     fun supportedStream(mime:String?):Boolean = mime in audioMimes || mime=="audio/raw"
 }
 
+/** Selects the best album cover image file sitting inside the same folder (UAPP / Poweramp convention). */
+object FolderCoverPolicy {
+    private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "bmp")
+    private val EXACT_PRIORITY = listOf(
+        "cover", "folder", "front", "album", "albumart", "albumartsmall", "jacket", "booklet", "artwork",
+    )
+    private val CONTAINS_PRIORITY = listOf("cover", "front", "folder", "jacket", "album", "art")
+
+    fun isImageCandidate(name: String, mime: String?): Boolean {
+        if (AudioFilePolicy.ignored(name)) return false
+        val ext = name.substringAfterLast('.', "").lowercase()
+        if (ext in IMAGE_EXTENSIONS) return true
+        val type = mime?.lowercase()?.substringBefore(';') ?: return false
+        return type.startsWith("image/") && !type.contains("svg") && !type.contains("gif")
+    }
+
+    fun pickCover(children: List<FolderDocument>): FolderDocument? {
+        val candidates = children.filter { !it.directory && !it.virtual && isImageCandidate(it.name, it.mime) }
+        if (candidates.isEmpty()) return null
+        return candidates.minWithOrNull(
+            compareBy<FolderDocument>(
+                { priorityScore(it.name) },
+                { -(it.size ?: 0L) },
+                { it.name.lowercase() },
+            )
+        )
+    }
+
+    private fun priorityScore(name: String): Int {
+        val stem = name.substringBeforeLast('.').lowercase().trim()
+        val exactIdx = EXACT_PRIORITY.indexOf(stem)
+        if (exactIdx >= 0) return exactIdx
+        val containsIdx = CONTAINS_PRIORITY.indexOfFirst { stem.contains(it) }
+        if (containsIdx >= 0) return 20 + containsIdx
+        return 50
+    }
+}
+
 /** Android queries/probing are an adapter; traversal rules are exercised with provider fixtures. */
 interface FolderDocumentReader {
     suspend fun root(folder:MusicFolder):FolderDocument
     suspend fun children(folder:MusicFolder,directory:FolderDocument):List<FolderDocument>
     suspend fun audio(folder:MusicFolder,file:FolderDocument,parent:FolderDocument):LocalSong?
+    /** Resolve a displayable cover image URI for an image file in the same folder, or null if unsupported. */
+    fun coverUri(folder:MusicFolder,imageFile:FolderDocument):String? = null
     /** Refresh URI/path using query data only; cached metadata and artwork remain untouched. */
     fun rebind(folder:MusicFolder,file:FolderDocument,parent:FolderDocument,song:LocalSong):LocalSong=song
 }
@@ -80,6 +120,8 @@ class MusicFolderScanner(private val reader:FolderDocumentReader) {
                 if(e is CancellationException)throw e
                 errors+="Couldn't read ${directory.name}.";incomplete=true;continue
             }
+            val folderCoverUri = FolderCoverPolicy.pickCover(children)?.let { reader.coverUri(folder, it) }
+            val directoryFileIds = mutableListOf<String>()
             for(file in children) {
                 currentCoroutineContext().ensureActive()
                 if(AudioFilePolicy.ignored(file.name)||file.virtual)continue
@@ -95,15 +137,22 @@ class MusicFolderScanner(private val reader:FolderDocumentReader) {
                             probes++;if(old==null)added++ else changed++
                             files[file.id]=IndexedAudioFile(signature,reader.audio(folder,file,directory))
                         }
+                        directoryFileIds += file.id
                     } catch(e:Exception) {
                         if(e is CancellationException)throw e
                         errors+="Couldn't read ${file.name}."
                         // Keep the previous signature so this failed probe is retried, not cached as unchanged.
-                        if(old!=null)files[file.id]=old
+                        if(old!=null) {
+                            files[file.id]=old
+                            directoryFileIds += file.id
+                        }
                     }
                     if(files[file.id]?.song!=null)indexedCount++
                     if(visitedFiles.size%10==0)onProgress(indexedCount)
                 }
+            }
+            if (directoryFileIds.isNotEmpty()) {
+                applyDirectoryCoverFallback(files, directoryFileIds, folderCoverUri)
             }
         }
         // A failed directory query is not evidence that its files were deleted.
@@ -114,6 +163,36 @@ class MusicFolderScanner(private val reader:FolderDocumentReader) {
             elapsedMs=(System.nanoTime()-started)/1_000_000,directoryQueries=queries,candidates=probes+reused,
             probedFiles=probes,reusedFiles=reused,newFiles=added,changedFiles=changed,
             removedFiles=previous.count {(id,entry)->entry.song!=null && files[id]?.song==null}))
+    }
+
+    private fun applyDirectoryCoverFallback(
+        files: MutableMap<String, IndexedAudioFile>,
+        directoryFileIds: List<String>,
+        folderCoverUri: String?,
+    ) {
+        val byAlbumCover = mutableMapOf<String, String>()
+        val distinctSiblingCovers = linkedSetOf<String>()
+        if (folderCoverUri == null) {
+            for (id in directoryFileIds) {
+                val song = files[id]?.song ?: continue
+                val art = song.artworkUri ?: continue
+                distinctSiblingCovers += art
+                val albumKey = song.album?.trim()?.lowercase().orEmpty()
+                if (albumKey.isNotEmpty()) byAlbumCover.putIfAbsent(albumKey, art)
+            }
+        }
+        val singleSiblingCover = distinctSiblingCovers.singleOrNull()
+        for (id in directoryFileIds) {
+            val entry = files[id] ?: continue
+            val song = entry.song ?: continue
+            if (song.artworkUri != null) continue
+            val resolved = folderCoverUri
+                ?: song.album?.trim()?.lowercase()?.let { byAlbumCover[it] }
+                ?: singleSiblingCover
+            if (resolved != null) {
+                files[id] = entry.copy(song = song.copy(artworkUri = resolved))
+            }
+        }
     }
 }
 
